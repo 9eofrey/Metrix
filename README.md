@@ -11,3 +11,4 @@ Desktop monitoring application built for PAZ1c (UPJŠ) using Java 21, JavaFX 21,
 ```bash
 docker compose up -d
 mvn clean javafx:run
+```

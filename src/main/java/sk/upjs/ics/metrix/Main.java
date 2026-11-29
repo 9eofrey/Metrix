@@ -22,7 +22,7 @@ public class Main extends Application {
         var title = new Label("MetriX — Home Lab & System Monitor");
         title.getStyleClass().add("title-2");
 
-        var subtitle = new Label("JavaFX 21 + AtlantaFX працює!");
+        var subtitle = new Label("It works!");
         subtitle.getStyleClass().add("text-muted");
 
         var root = new VBox(12, title, subtitle);

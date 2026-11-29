@@ -1,0 +1,23 @@
+services:
+  timescaledb:
+    image: timescale/timescaledb:latest-pg15
+    container_name: metrix-timescaledb
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-metrix}
+      POSTGRES_USER: ${DB_USER:-metrix}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-metrix}
+      TZ: UTC
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - metrix_pgdata:/var/lib/postgresql/data
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-metrix} -d ${DB_NAME:-metrix}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  metrix_pgdata:

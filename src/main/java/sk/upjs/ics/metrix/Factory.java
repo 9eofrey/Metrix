@@ -6,6 +6,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.jdbc.core.JdbcTemplate;
+import sk.upjs.ics.metrix.locations.LocationDao;
+import sk.upjs.ics.metrix.locations.PostgresLocationDao;
+import sk.upjs.ics.metrix.tags.PostgresTagDao;
+import sk.upjs.ics.metrix.tags.TagDao;
 
 import javax.sql.DataSource;
 
@@ -18,6 +22,8 @@ public enum Factory {
 
     private volatile HikariDataSource dataSource;
     private volatile JdbcOperations jdbcOperations;
+    private volatile LocationDao locationDao;
+    private volatile TagDao tagDao;
 
     public DataSource getDataSource() {
         if (dataSource == null) {
@@ -41,9 +47,28 @@ public enum Factory {
         return jdbcOperations;
     }
 
-    /**
-     * Коректне закриття пулу з'єднань (викликається при виході з програми або при скиданні в тестах).
-     */
+    public LocationDao getLocationDao() {
+        if (locationDao == null) {
+            synchronized (lock) {
+                if (locationDao == null) {
+                    locationDao = new PostgresLocationDao(getJdbcOperations());
+                }
+            }
+        }
+        return locationDao;
+    }
+
+    public TagDao getTagDao() {
+        if (tagDao == null) {
+            synchronized (lock) {
+                if (tagDao == null) {
+                    tagDao = new PostgresTagDao(getJdbcOperations());
+                }
+            }
+        }
+        return tagDao;
+    }
+
     public void shutdown() {
         synchronized (lock) {
             if (dataSource != null && !dataSource.isClosed()) {
@@ -52,13 +77,11 @@ public enum Factory {
             }
             dataSource = null;
             jdbcOperations = null;
+            locationDao = null;
+            tagDao = null;
         }
     }
 
-    /**
-     * Допоміжний метод: гарантує наявність параметра stringtype=unspecified у JDBC URL,
-     * щоб драйвер PostgreSQL коректно приймав Java String у колонки типу ENUM.
-     */
     static String ensureStringTypeUnspecified(String rawUrl) {
         if (rawUrl == null || rawUrl.isBlank()) {
             throw new IllegalStateException("Database JDBC URL cannot be null or blank");

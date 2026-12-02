@@ -36,6 +36,12 @@ public class Main extends Application {
         stage.show();
     }
 
+    @Override
+    public void stop() {
+        log.info("Shutting down MetriX application");
+        Factory.INSTANCE.shutdown();
+    }
+
     public static void main(String[] args) {
         launch(args);
     }

@@ -22,7 +22,7 @@
         <logback.version>1.5.12</logback.version>
         <junit.version>5.11.3</junit.version>
         <assertj.version>3.26.3</assertj.version>
-        <testcontainers.version>1.20.4</testcontainers.version>
+        <testcontainers.version>1.21.4</testcontainers.version>
     </properties>
 
     <dependencies>

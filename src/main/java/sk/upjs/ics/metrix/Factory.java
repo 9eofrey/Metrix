@@ -12,6 +12,8 @@ import sk.upjs.ics.metrix.tags.PostgresTagDao;
 import sk.upjs.ics.metrix.tags.TagDao;
 import sk.upjs.ics.metrix.servers.PostgresServerDao;
 import sk.upjs.ics.metrix.servers.ServerDao;
+import sk.upjs.ics.metrix.containers.PostgresServiceContainerDao;
+import sk.upjs.ics.metrix.containers.ServiceContainerDao;
 
 import javax.sql.DataSource;
 
@@ -27,6 +29,7 @@ public enum Factory {
     private volatile LocationDao locationDao;
     private volatile TagDao tagDao;
     private volatile ServerDao serverDao;
+    private volatile ServiceContainerDao serviceContainerDao;
 
     public DataSource getDataSource() {
         if (dataSource == null) {
@@ -83,6 +86,17 @@ public enum Factory {
         return serverDao;
     }
 
+    public ServiceContainerDao getServiceContainerDao() {
+        if (serviceContainerDao == null) {
+            synchronized (lock) {
+                if (serviceContainerDao == null) {
+                    serviceContainerDao = new PostgresServiceContainerDao(getJdbcOperations());
+                }
+            }
+        }
+        return serviceContainerDao;
+    }
+
     public void shutdown() {
         synchronized (lock) {
             if (dataSource != null && !dataSource.isClosed()) {
@@ -94,6 +108,7 @@ public enum Factory {
             locationDao = null;
             tagDao = null;
             serverDao = null;
+            serviceContainerDao = null;
         }
     }
 

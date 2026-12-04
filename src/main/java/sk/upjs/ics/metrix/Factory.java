@@ -14,6 +14,12 @@ import sk.upjs.ics.metrix.servers.PostgresServerDao;
 import sk.upjs.ics.metrix.servers.ServerDao;
 import sk.upjs.ics.metrix.containers.PostgresServiceContainerDao;
 import sk.upjs.ics.metrix.containers.ServiceContainerDao;
+import sk.upjs.ics.metrix.security.AuthDao;
+import sk.upjs.ics.metrix.security.PostgresAuthDao;
+import sk.upjs.ics.metrix.users.AppUserDao;
+import sk.upjs.ics.metrix.users.PostgresAppUserDao;
+import sk.upjs.ics.metrix.users.PostgresUserPreferencesDao;
+import sk.upjs.ics.metrix.users.UserPreferencesDao;
 
 import javax.sql.DataSource;
 
@@ -30,6 +36,9 @@ public enum Factory {
     private volatile TagDao tagDao;
     private volatile ServerDao serverDao;
     private volatile ServiceContainerDao serviceContainerDao;
+    private volatile AppUserDao appUserDao;
+    private volatile UserPreferencesDao userPreferencesDao;
+    private volatile AuthDao authDao;
 
     public DataSource getDataSource() {
         if (dataSource == null) {
@@ -97,6 +106,39 @@ public enum Factory {
         return serviceContainerDao;
     }
 
+    public AppUserDao getAppUserDao() {
+        if (appUserDao == null) {
+            synchronized (lock) {
+                if (appUserDao == null) {
+                    appUserDao = new PostgresAppUserDao(getJdbcOperations());
+                }
+            }
+        }
+        return appUserDao;
+    }
+
+    public UserPreferencesDao getUserPreferencesDao() {
+        if (userPreferencesDao == null) {
+            synchronized (lock) {
+                if (userPreferencesDao == null) {
+                    userPreferencesDao = new PostgresUserPreferencesDao(getJdbcOperations());
+                }
+            }
+        }
+        return userPreferencesDao;
+    }
+
+    public AuthDao getAuthDao() {
+        if (authDao == null) {
+            synchronized (lock) {
+                if (authDao == null) {
+                    authDao = new PostgresAuthDao(getJdbcOperations());
+                }
+            }
+        }
+        return authDao;
+    }
+
     public void shutdown() {
         synchronized (lock) {
             if (dataSource != null && !dataSource.isClosed()) {
@@ -109,6 +151,9 @@ public enum Factory {
             tagDao = null;
             serverDao = null;
             serviceContainerDao = null;
+            appUserDao = null;
+            userPreferencesDao = null;
+            authDao = null;
         }
     }
 

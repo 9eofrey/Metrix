@@ -20,6 +20,10 @@ import sk.upjs.ics.metrix.users.AppUserDao;
 import sk.upjs.ics.metrix.users.PostgresAppUserDao;
 import sk.upjs.ics.metrix.users.PostgresUserPreferencesDao;
 import sk.upjs.ics.metrix.users.UserPreferencesDao;
+import sk.upjs.ics.metrix.alerts.AlertRuleDao;
+import sk.upjs.ics.metrix.alerts.PostgresAlertRuleDao;
+import sk.upjs.ics.metrix.incidents.IncidentDao;
+import sk.upjs.ics.metrix.incidents.PostgresIncidentDao;
 
 import javax.sql.DataSource;
 
@@ -39,6 +43,9 @@ public enum Factory {
     private volatile AppUserDao appUserDao;
     private volatile UserPreferencesDao userPreferencesDao;
     private volatile AuthDao authDao;
+    private volatile AlertRuleDao alertRuleDao;
+    private volatile IncidentDao incidentDao;
+
 
     public DataSource getDataSource() {
         if (dataSource == null) {
@@ -138,6 +145,27 @@ public enum Factory {
         }
         return authDao;
     }
+    public AlertRuleDao getAlertRuleDao() {
+        if (alertRuleDao == null) {
+            synchronized (lock) {
+                if (alertRuleDao == null) {
+                    alertRuleDao = new PostgresAlertRuleDao(getJdbcOperations());
+                }
+            }
+        }
+        return alertRuleDao;
+    }
+
+    public IncidentDao getIncidentDao() {
+        if (incidentDao == null) {
+            synchronized (lock) {
+                if (incidentDao == null) {
+                    incidentDao = new PostgresIncidentDao(getJdbcOperations());
+                }
+            }
+        }
+        return incidentDao;
+    }
 
     public void shutdown() {
         synchronized (lock) {
@@ -154,6 +182,8 @@ public enum Factory {
             appUserDao = null;
             userPreferencesDao = null;
             authDao = null;
+            alertRuleDao = null;
+            incidentDao = null;
         }
     }
 

@@ -26,6 +26,7 @@ import sk.upjs.ics.metrix.incidents.IncidentDao;
 import sk.upjs.ics.metrix.incidents.PostgresIncidentDao;
 import sk.upjs.ics.metrix.metrics.MetricLogDao;
 import sk.upjs.ics.metrix.metrics.PostgresMetricLogDao;
+import sk.upjs.ics.metrix.engine.EventBus;
 
 import javax.sql.DataSource;
 
@@ -48,6 +49,7 @@ public enum Factory {
     private volatile AlertRuleDao alertRuleDao;
     private volatile IncidentDao incidentDao;
     private volatile MetricLogDao metricLogDao;
+    private volatile EventBus eventBus;
 
 
     public DataSource getDataSource() {
@@ -180,12 +182,26 @@ public enum Factory {
         }
         return metricLogDao;
     }
+    public EventBus getEventBus() {
+        if (eventBus == null) {
+            synchronized (lock) {
+                if (eventBus == null) {
+                    eventBus = new EventBus();
+                }
+            }
+        }
+        return eventBus;
+    }
 
     public void shutdown() {
         synchronized (lock) {
             if (dataSource != null && !dataSource.isClosed()) {
                 log.info("Closing HikariCP connection pool");
                 dataSource.close();
+            }
+            if (eventBus != null) {
+                eventBus.clear();
+                eventBus = null;
             }
             dataSource = null;
             jdbcOperations = null;

@@ -27,6 +27,7 @@ import sk.upjs.ics.metrix.incidents.PostgresIncidentDao;
 import sk.upjs.ics.metrix.metrics.MetricLogDao;
 import sk.upjs.ics.metrix.metrics.PostgresMetricLogDao;
 import sk.upjs.ics.metrix.engine.EventBus;
+import sk.upjs.ics.metrix.alerts.AlertEngine;
 
 import javax.sql.DataSource;
 
@@ -50,6 +51,7 @@ public enum Factory {
     private volatile IncidentDao incidentDao;
     private volatile MetricLogDao metricLogDao;
     private volatile EventBus eventBus;
+    private volatile AlertEngine alertEngine;
 
 
     public DataSource getDataSource() {
@@ -193,6 +195,22 @@ public enum Factory {
         return eventBus;
     }
 
+    public AlertEngine getAlertEngine() {
+        if (alertEngine == null) {
+            synchronized (lock) {
+                if (alertEngine == null) {
+                    alertEngine = new AlertEngine(
+                            getAlertRuleDao(),
+                            getIncidentDao(),
+                            getServerDao(),
+                            getEventBus()
+                    );
+                }
+            }
+        }
+        return alertEngine;
+    }
+
     public void shutdown() {
         synchronized (lock) {
             if (dataSource != null && !dataSource.isClosed()) {
@@ -202,6 +220,10 @@ public enum Factory {
             if (eventBus != null) {
                 eventBus.clear();
                 eventBus = null;
+            }
+            if (alertEngine != null) {
+                alertEngine.clearState();
+                alertEngine = null;
             }
             dataSource = null;
             jdbcOperations = null;

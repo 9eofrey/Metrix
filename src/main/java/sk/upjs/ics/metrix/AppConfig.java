@@ -20,13 +20,6 @@ public final class AppConfig {
     private AppConfig() {
     }
 
-    /**
-     * Пріоритет читання налаштувань:
-     * 1. JVM System Property (-DDB_JDBC=... або System.setProperty у тестах)
-     * 2. Змінна середовища ОС (Environment Variable)
-     * 3. Файл application.properties
-     * 4. Значення за замовчуванням (defaultValue)
-     */
     public static String get(String systemKey, String propKey, String defaultValue) {
         var sysVal = System.getProperty(systemKey);
         if (sysVal != null && !sysVal.isBlank()) {

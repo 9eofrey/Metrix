@@ -24,6 +24,8 @@ import sk.upjs.ics.metrix.alerts.AlertRuleDao;
 import sk.upjs.ics.metrix.alerts.PostgresAlertRuleDao;
 import sk.upjs.ics.metrix.incidents.IncidentDao;
 import sk.upjs.ics.metrix.incidents.PostgresIncidentDao;
+import sk.upjs.ics.metrix.metrics.MetricLogDao;
+import sk.upjs.ics.metrix.metrics.PostgresMetricLogDao;
 
 import javax.sql.DataSource;
 
@@ -45,6 +47,7 @@ public enum Factory {
     private volatile AuthDao authDao;
     private volatile AlertRuleDao alertRuleDao;
     private volatile IncidentDao incidentDao;
+    private volatile MetricLogDao metricLogDao;
 
 
     public DataSource getDataSource() {
@@ -167,6 +170,17 @@ public enum Factory {
         return incidentDao;
     }
 
+    public MetricLogDao getMetricLogDao() {
+        if (metricLogDao == null) {
+            synchronized (lock) {
+                if (metricLogDao == null) {
+                    metricLogDao = new PostgresMetricLogDao(getJdbcOperations());
+                }
+            }
+        }
+        return metricLogDao;
+    }
+
     public void shutdown() {
         synchronized (lock) {
             if (dataSource != null && !dataSource.isClosed()) {
@@ -184,6 +198,7 @@ public enum Factory {
             authDao = null;
             alertRuleDao = null;
             incidentDao = null;
+            metricLogDao = null;
         }
     }
 

@@ -59,3 +59,22 @@
     -fx-font-weight: bold;
     -fx-text-fill: white;
 }
+
+/* login screen*/
+.login-card {
+    -fx-background-color: -color-bg-overlay;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 32 36 32 36;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.18), 18, 0.1, 0, 6);
+}
+
+.login-error-label {
+    -fx-background-color: rgba(239, 68, 68, 0.14);
+    -fx-border-color: rgba(239, 68, 68, 0.45);
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: #ef4444;
+    -fx-padding: 8 12 8 12;
+}

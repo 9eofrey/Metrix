@@ -1,0 +1,61 @@
+.sidebar {
+    -fx-padding: 16 12 16 12;
+    -fx-spacing: 6;
+    -fx-border-width: 0 1 0 0;
+    -fx-border-color: -color-border-muted;
+    -fx-background-color: -color-bg-subtle;
+}
+
+.nav-button {
+    -fx-alignment: CENTER_LEFT;
+    -fx-graphic-text-gap: 10;
+    -fx-padding: 10 14 10 14;
+    -fx-max-width: Infinity;
+}
+
+.nav-button-active {
+    -fx-background-color: -color-accent-subtle;
+    -fx-text-fill: -color-accent-fg;
+    -fx-font-weight: bold;
+}
+
+.kpi-card, .server-card {
+    -fx-background-color: -color-bg-overlay;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 14 16 14 16;
+}
+
+.server-card:hover {
+    -fx-border-color: -color-accent-emphasis;
+    -fx-cursor: hand;
+}
+
+.status-bar {
+    -fx-padding: 6 16 6 16;
+    -fx-border-width: 1 0 0 0;
+    -fx-border-color: -color-border-muted;
+    -fx-background-color: -color-bg-subtle;
+}
+
+.status-online, .status-running         { -fx-text-fill: #22c55e; -fx-font-weight: bold; }
+.status-warning                         { -fx-text-fill: #f59e0b; -fx-font-weight: bold; }
+.status-offline, .status-crashed        { -fx-text-fill: #ef4444; -fx-font-weight: bold; }
+.status-maintenance, .status-stopped    { -fx-text-fill: #94a3b8; -fx-font-weight: bold; }
+
+.incident-row-critical {
+    -fx-background-color: rgba(239, 68, 68, 0.22);
+}
+
+.incident-row-high {
+    -fx-background-color: rgba(245, 158, 11, 0.16);
+}
+
+.tag-badge {
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 12;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}

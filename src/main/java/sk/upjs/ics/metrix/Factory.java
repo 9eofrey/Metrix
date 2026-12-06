@@ -30,6 +30,7 @@ import sk.upjs.ics.metrix.engine.EventBus;
 import sk.upjs.ics.metrix.alerts.AlertEngine;
 import sk.upjs.ics.metrix.engine.MetricScheduler;
 import sk.upjs.ics.metrix.engine.MetricSimulator;
+import sk.upjs.ics.metrix.security.LoginService;
 
 import javax.sql.DataSource;
 
@@ -56,6 +57,7 @@ public enum Factory {
     private volatile AlertEngine alertEngine;
     private volatile MetricSimulator metricSimulator;
     private volatile MetricScheduler metricScheduler;
+    private volatile LoginService loginService;
 
 
     public DataSource getDataSource() {
@@ -242,6 +244,16 @@ public enum Factory {
         }
         return metricScheduler;
     }
+    public LoginService getLoginService() {
+        if (loginService == null) {
+            synchronized (lock) {
+                if (loginService == null) {
+                    loginService = new LoginService(getAuthDao(), getUserPreferencesDao());
+                }
+            }
+        }
+        return loginService;
+    }
 
     public void shutdown() {
         synchronized (lock) {
@@ -277,6 +289,7 @@ public enum Factory {
             alertRuleDao = null;
             incidentDao = null;
             metricLogDao = null;
+            loginService = null;
         }
     }
 

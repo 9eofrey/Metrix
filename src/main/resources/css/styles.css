@@ -78,3 +78,37 @@
     -fx-text-fill: #ef4444;
     -fx-padding: 8 12 8 12;
 }
+
+.badge-danger {
+    -fx-background-color: #ef4444;
+    -fx-text-fill: white;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 1 7 1 7;
+    -fx-background-radius: 10;
+}
+
+.role-badge {
+    -fx-background-color: -color-accent-subtle;
+    -fx-text-fill: -color-accent-fg;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 2 7 2 7;
+    -fx-background-radius: 6;
+}
+
+.user-card {
+    -fx-background-color: -color-bg-overlay;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 10 12 10 12;
+}
+
+.db-dot-ok {
+    -fx-icon-color: #22c55e;
+}
+
+.db-dot-error {
+    -fx-icon-color: #ef4444;
+}

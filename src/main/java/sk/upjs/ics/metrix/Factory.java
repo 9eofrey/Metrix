@@ -28,6 +28,8 @@ import sk.upjs.ics.metrix.metrics.MetricLogDao;
 import sk.upjs.ics.metrix.metrics.PostgresMetricLogDao;
 import sk.upjs.ics.metrix.engine.EventBus;
 import sk.upjs.ics.metrix.alerts.AlertEngine;
+import sk.upjs.ics.metrix.engine.MetricScheduler;
+import sk.upjs.ics.metrix.engine.MetricSimulator;
 
 import javax.sql.DataSource;
 
@@ -52,6 +54,8 @@ public enum Factory {
     private volatile MetricLogDao metricLogDao;
     private volatile EventBus eventBus;
     private volatile AlertEngine alertEngine;
+    private volatile MetricSimulator metricSimulator;
+    private volatile MetricScheduler metricScheduler;
 
 
     public DataSource getDataSource() {
@@ -211,8 +215,44 @@ public enum Factory {
         return alertEngine;
     }
 
+    public MetricSimulator getMetricSimulator() {
+        if (metricSimulator == null) {
+            synchronized (lock) {
+                if (metricSimulator == null) {
+                    metricSimulator = new MetricSimulator();
+                }
+            }
+        }
+        return metricSimulator;
+    }
+
+    public MetricScheduler getMetricScheduler() {
+        if (metricScheduler == null) {
+            synchronized (lock) {
+                if (metricScheduler == null) {
+                    metricScheduler = new MetricScheduler(
+                            getServerDao(),
+                            getMetricLogDao(),
+                            getAlertEngine(),
+                            getMetricSimulator(),
+                            getEventBus()
+                    );
+                }
+            }
+        }
+        return metricScheduler;
+    }
+
     public void shutdown() {
         synchronized (lock) {
+            if (metricScheduler != null) {
+                metricScheduler.stop();
+                metricScheduler = null;
+            }
+            if (metricSimulator != null) {
+                metricSimulator.reset();
+                metricSimulator = null;
+            }
             if (dataSource != null && !dataSource.isClosed()) {
                 log.info("Closing HikariCP connection pool");
                 dataSource.close();

@@ -113,6 +113,9 @@ public class MainLayoutController implements DisposableController {
         }
 
         LoadedView loaded = viewProvider.apply(section);
+        if (loaded == null) {
+            loaded = createPlaceholderView(section);
+        }
         currentView = loaded;
         activeSection = section;
 

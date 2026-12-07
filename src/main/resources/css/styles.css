@@ -112,3 +112,62 @@
 .db-dot-error {
     -fx-icon-color: #ef4444;
 }
+
+.kpi-value {
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+.kpi-value-danger {
+    -fx-text-fill: #ef4444;
+}
+
+.kpi-value-ok {
+    -fx-text-fill: #22c55e;
+}
+
+.metric-bar-ok > .bar {
+    -fx-background-color: #3b82f6;
+}
+
+.metric-bar-warn > .bar {
+    -fx-background-color: #f59e0b;
+}
+
+.metric-bar-high > .bar {
+    -fx-background-color: #ef4444;
+}
+
+.alert-feed-panel {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 14;
+}
+
+.alert-feed-item {
+    -fx-background-color: -color-bg-overlay;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 10 12 10 12;
+}
+
+.alert-feed-item:hover {
+    -fx-border-color: -color-accent-emphasis;
+    -fx-cursor: hand;
+}
+
+.severity-badge {
+    -fx-padding: 1 7 1 7;
+    -fx-background-radius: 6;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.severity-critical { -fx-background-color: #dc2626; }
+.severity-high     { -fx-background-color: #ea580c; }
+.severity-medium   { -fx-background-color: #d97706; }
+.severity-low      { -fx-background-color: #2563eb; }

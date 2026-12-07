@@ -8,9 +8,14 @@ import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import sk.upjs.ics.metrix.security.LoginResult;
+import sk.upjs.ics.metrix.security.Principal;
 import sk.upjs.ics.metrix.ui.DisposableController;
 import sk.upjs.ics.metrix.ui.I18nManager;
+import sk.upjs.ics.metrix.ui.LoadedView;
+import sk.upjs.ics.metrix.ui.NavSection;
 import sk.upjs.ics.metrix.ui.ThemeManager;
+import sk.upjs.ics.metrix.ui.dashboard.DashboardController;
+import sk.upjs.ics.metrix.ui.dashboard.DashboardService;
 import sk.upjs.ics.metrix.ui.login.LoginController;
 import sk.upjs.ics.metrix.ui.main.MainLayoutController;
 import sk.upjs.ics.metrix.users.AppLanguage;
@@ -25,6 +30,8 @@ public class Main extends Application {
 
     private Stage primaryStage;
     private DisposableController activeRootController;
+    private MainLayoutController mainLayoutController;
+    private Long selectedAnalyticsServerId;
 
     @Override
     public void start(Stage stage) {
@@ -70,14 +77,17 @@ public class Main extends Application {
         disposeActiveRootController();
 
         URL fxmlUrl = requireResource("/fxml/MainLayoutView.fxml");
+        Principal principal = result.principal();
+
         var controller = new MainLayoutController(
-                result.principal(),
+                principal,
                 Factory.INSTANCE.getServerDao(),
                 Factory.INSTANCE.getEventBus(),
                 result.preferences().getPollIntervalSec(),
                 this::handleLogout,
-                null
+                section -> loadSectionView(section, principal)
         );
+        this.mainLayoutController = controller;
 
         var loader = new FXMLLoader(fxmlUrl);
         loader.setController(controller);
@@ -91,8 +101,51 @@ public class Main extends Application {
         }
     }
 
+    private LoadedView loadSectionView(NavSection section, Principal principal) {
+        if (section == NavSection.DASHBOARD) {
+            return loadDashboardView(principal);
+        }
+        return null;
+    }
+
+    private LoadedView loadDashboardView(Principal principal) {
+        URL fxmlUrl = requireResource("/fxml/DashboardView.fxml");
+        var service = new DashboardService(
+                Factory.INSTANCE.getServerDao(),
+                Factory.INSTANCE.getMetricLogDao(),
+                Factory.INSTANCE.getIncidentDao(),
+                Factory.INSTANCE.getTagDao()
+        );
+        var controller = new DashboardController(
+                principal,
+                service,
+                Factory.INSTANCE.getEventBus(),
+                serverId -> {
+                    this.selectedAnalyticsServerId = serverId;
+                    if (mainLayoutController != null) {
+                        mainLayoutController.navigateTo(NavSection.ANALYTICS);
+                    }
+                },
+                () -> {
+                    if (mainLayoutController != null) {
+                        mainLayoutController.navigateTo(NavSection.ALERTS);
+                    }
+                }
+        );
+
+        var loader = new FXMLLoader(fxmlUrl);
+        loader.setController(controller);
+
+        try {
+            return new LoadedView(loader.load(), controller);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to load DashboardView.fxml", e);
+        }
+    }
+
     private void handleLogout() {
         disposeActiveRootController();
+        selectedAnalyticsServerId = null;
         Factory.INSTANCE.getMetricScheduler().stop();
         Factory.INSTANCE.getLoginService().logout();
         showLoginView();
@@ -103,6 +156,7 @@ public class Main extends Application {
             activeRootController.dispose();
             activeRootController = null;
         }
+        mainLayoutController = null;
     }
 
     private void setSceneRoot(Parent root) {

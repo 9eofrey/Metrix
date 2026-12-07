@@ -171,3 +171,36 @@
 .severity-high     { -fx-background-color: #ea580c; }
 .severity-medium   { -fx-background-color: #d97706; }
 .severity-low      { -fx-background-color: #2563eb; }
+
+/* Live analytics: charts, series colors and spike alerts */
+.chart-card{
+    -fx-background-color: -color-bg-overlay;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 12 14 10 14
+
+}
+
+.usage-chart .default-color0.chart-series-line {-fx-stroke: #3b82f6; -fx-stroke-width: 2.2px;}
+.usage-chart .default-color1.chart-series-line {-fx-stroke: #8b5cf6; -fx-stroke-width: 2.2px;}
+.usage-chart .default-color2.chart-series-line {-fx-stroke: #10b981; -fx-stroke-width: 2.0px;}
+
+.usage-chart .default-color0.chart-line-symbol {-fx-stroke: #3b82f6; -fx-stroke-width: 2.2px;}
+.usage-chart .default-color1.chart-line-symbol {-fx-stroke: #8b5cf6; -fx-stroke-width: 2.2px;}
+.usage-chart .default-color2.chart-line-symbol {-fx-stroke: #10b981; -fx-stroke-width: 2.0px;}
+
+.temp-chart .default-color0.chart-series-line {-fx-stroke: #f59e0b; -fx-stroke-width: 2.4px;}
+.temp-chart .default-color0.chart-line-symbol {-fx-background-color: #f59e0b, white;}
+
+-spike-banner{
+    -fx-background-color: rgba(245, 158, 11, 0.26);
+    -fx-border-color: rgba(245, 158, 11, 0.5);
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: #f59e0b;
+    -fx-padding: 6 12 6 12;
+    -fx-font-weight: bold;
+
+}
+

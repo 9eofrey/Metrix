@@ -20,6 +20,8 @@ import sk.upjs.ics.metrix.ui.login.LoginController;
 import sk.upjs.ics.metrix.ui.main.MainLayoutController;
 import sk.upjs.ics.metrix.users.AppLanguage;
 import sk.upjs.ics.metrix.users.ThemeMode;
+import sk.upjs.ics.metrix.ui.analytics.AnalyticsController;
+import sk.upjs.ics.metrix.ui.analytics.AnalyticsService;
 
 import java.io.IOException;
 import java.net.URL;
@@ -102,10 +104,12 @@ public class Main extends Application {
     }
 
     private LoadedView loadSectionView(NavSection section, Principal principal) {
-        if (section == NavSection.DASHBOARD) {
-            return loadDashboardView(principal);
-        }
-        return null;
+        return switch (section) {
+            case DASHBOARD -> loadDashboardView(principal);
+            case ANALYTICS -> loadAnalyticsView(principal);
+
+            default -> null;
+        };
     }
 
     private LoadedView loadDashboardView(Principal principal) {
@@ -140,6 +144,30 @@ public class Main extends Application {
             return new LoadedView(loader.load(), controller);
         } catch (IOException e) {
             throw new IllegalStateException("Failed to load DashboardView.fxml", e);
+        }
+    }
+
+    private LoadedView loadAnalyticsView(Principal principal) {
+        URL fxmlUrl = requireResource("/fxml/AnalyticsView.fxml");
+        var service = new AnalyticsService(
+                Factory.INSTANCE.getServerDao(),
+                Factory.INSTANCE.getMetricLogDao(),
+                Factory.INSTANCE.getMetricScheduler()
+        );
+        var controller = new AnalyticsController(
+                principal,
+                service,
+                Factory.INSTANCE.getEventBus(),
+                selectedAnalyticsServerId
+        );
+
+        var loader = new FXMLLoader(fxmlUrl);
+        loader.setController(controller);
+
+        try {
+            return new LoadedView(loader.load(), controller);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to load AnalyticsView.fxml", e);
         }
     }
 

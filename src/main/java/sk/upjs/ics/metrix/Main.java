@@ -24,6 +24,8 @@ import sk.upjs.ics.metrix.ui.analytics.AnalyticsController;
 import sk.upjs.ics.metrix.ui.analytics.AnalyticsService;
 import sk.upjs.ics.metrix.ui.servers.ServersController;
 import sk.upjs.ics.metrix.ui.servers.ServersService;
+import sk.upjs.ics.metrix.ui.alerts.AlertsController;
+import sk.upjs.ics.metrix.ui.alerts.AlertsService;
 
 import java.io.IOException;
 import java.net.URL;
@@ -110,6 +112,8 @@ public class Main extends Application {
             case DASHBOARD -> loadDashboardView(principal);
             case ANALYTICS -> loadAnalyticsView(principal);
             case SERVERS -> loadServersView(principal);
+            case ALERTS -> loadAlertsView(principal);
+            //TODO: Settings
             default -> null;
         };
     }
@@ -136,6 +140,29 @@ public class Main extends Application {
             return new LoadedView(loader.load(), controller);
         } catch (IOException e) {
             throw new IllegalStateException("Failed to load ServersView.fxml", e);
+        }
+    }
+    private LoadedView loadAlertsView(Principal principal) {
+        URL fxmlUrl = requireResource("/fxml/AlertsView.fxml");
+        var service = new AlertsService(
+                Factory.INSTANCE.getAlertRuleDao(),
+                Factory.INSTANCE.getIncidentDao(),
+                Factory.INSTANCE.getServerDao(),
+                Factory.INSTANCE.getEventBus()
+        );
+        var controller = new AlertsController(
+                principal,
+                service,
+                Factory.INSTANCE.getEventBus()
+        );
+
+        var loader = new FXMLLoader(fxmlUrl);
+        loader.setController(controller);
+
+        try {
+            return new LoadedView(loader.load(), controller);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to load AlertsView.fxml", e);
         }
     }
 

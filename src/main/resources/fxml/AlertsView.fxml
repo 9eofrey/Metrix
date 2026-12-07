@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1">
+
+    <padding>
+        <Insets top="20" right="22" bottom="18" left="22"/>
+    </padding>
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <Label fx:id="titleLabel" styleClass="title-2"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="refreshButton" mnemonicParsing="false" onAction="#handleRefresh"/>
+        </HBox>
+    </top>
+
+    <center>
+        <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE">
+            <BorderPane.margin>
+                <Insets top="14"/>
+            </BorderPane.margin>
+
+            <Tab fx:id="incidentsTab">
+                <VBox spacing="12">
+                    <padding>
+                        <Insets top="14" right="2" bottom="2" left="2"/>
+                    </padding>
+
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label fx:id="incStatusFilterLabel" styleClass="text-muted"/>
+                        <ComboBox fx:id="incStatusFilterComboBox" prefWidth="155"/>
+                        <Label fx:id="incServerFilterLabel" styleClass="text-muted"/>
+                        <ComboBox fx:id="incServerFilterComboBox" prefWidth="195"/>
+
+                        <Region HBox.hgrow="ALWAYS"/>
+
+                        <Button fx:id="acknowledgeButton" mnemonicParsing="false" styleClass="accent" onAction="#handleAcknowledge"/>
+                        <Button fx:id="resolveButton" mnemonicParsing="false" styleClass="success" onAction="#handleResolve"/>
+                        <Button fx:id="deleteIncidentButton" mnemonicParsing="false" styleClass="danger" onAction="#handleDeleteIncident"/>
+                    </HBox>
+
+                    <TableView fx:id="incidentsTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="incTimeCol" prefWidth="145"/>
+                            <TableColumn fx:id="incServerCol" prefWidth="145"/>
+                            <TableColumn fx:id="incSeverityCol" prefWidth="105"/>
+                            <TableColumn fx:id="incStatusCol" prefWidth="125"/>
+                            <TableColumn fx:id="incValueCol" prefWidth="85"/>
+                            <TableColumn fx:id="incMessageCol" prefWidth="310"/>
+                            <TableColumn fx:id="incNoteCol" prefWidth="210"/>
+                        </columns>
+                    </TableView>
+
+                    <HBox alignment="CENTER_RIGHT" spacing="10">
+                        <Label fx:id="pageInfoLabel" styleClass="text-muted"/>
+                        <Button fx:id="prevPageButton" mnemonicParsing="false" onAction="#handlePrevPage"/>
+                        <Button fx:id="nextPageButton" mnemonicParsing="false" onAction="#handleNextPage"/>
+                    </HBox>
+                </VBox>
+            </Tab>
+
+            <Tab fx:id="rulesTab">
+                <VBox spacing="12">
+                    <padding>
+                        <Insets top="14" right="2" bottom="2" left="2"/>
+                    </padding>
+
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Label fx:id="ruleServerFilterLabel" styleClass="text-muted"/>
+                        <ComboBox fx:id="ruleServerFilterComboBox" prefWidth="210"/>
+
+                        <Region HBox.hgrow="ALWAYS"/>
+
+                        <Button fx:id="addRuleButton" mnemonicParsing="false" styleClass="accent" onAction="#handleAddRule"/>
+                        <Button fx:id="editRuleButton" mnemonicParsing="false" onAction="#handleEditRule"/>
+                        <Button fx:id="toggleRuleButton" mnemonicParsing="false" onAction="#handleToggleRule"/>
+                        <Button fx:id="deleteRuleButton" mnemonicParsing="false" styleClass="danger" onAction="#handleDeleteRule"/>
+                    </HBox>
+
+                    <TableView fx:id="rulesTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="ruleNameCol" prefWidth="200"/>
+                            <TableColumn fx:id="ruleServerCol" prefWidth="165"/>
+                            <TableColumn fx:id="ruleConditionCol" prefWidth="170"/>
+                            <TableColumn fx:id="ruleSeverityCol" prefWidth="115"/>
+                            <TableColumn fx:id="ruleDurationCol" prefWidth="100"/>
+                            <TableColumn fx:id="ruleCooldownCol" prefWidth="110"/>
+                            <TableColumn fx:id="ruleActiveCol" prefWidth="95"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+        </TabPane>
+    </center>
+
+</BorderPane>

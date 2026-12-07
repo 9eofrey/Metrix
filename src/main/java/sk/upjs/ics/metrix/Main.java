@@ -22,6 +22,8 @@ import sk.upjs.ics.metrix.users.AppLanguage;
 import sk.upjs.ics.metrix.users.ThemeMode;
 import sk.upjs.ics.metrix.ui.analytics.AnalyticsController;
 import sk.upjs.ics.metrix.ui.analytics.AnalyticsService;
+import sk.upjs.ics.metrix.ui.servers.ServersController;
+import sk.upjs.ics.metrix.ui.servers.ServersService;
 
 import java.io.IOException;
 import java.net.URL;
@@ -107,9 +109,34 @@ public class Main extends Application {
         return switch (section) {
             case DASHBOARD -> loadDashboardView(principal);
             case ANALYTICS -> loadAnalyticsView(principal);
-
+            case SERVERS -> loadServersView(principal);
             default -> null;
         };
+    }
+
+    private LoadedView loadServersView(Principal principal) {
+        URL fxmlUrl = requireResource("/fxml/ServersView.fxml");
+        var service = new ServersService(
+                Factory.INSTANCE.getServerDao(),
+                Factory.INSTANCE.getServiceContainerDao(),
+                Factory.INSTANCE.getLocationDao(),
+                Factory.INSTANCE.getTagDao(),
+                Factory.INSTANCE.getEventBus()
+        );
+        var controller = new ServersController(
+                principal,
+                service,
+                Factory.INSTANCE.getEventBus()
+        );
+
+        var loader = new FXMLLoader(fxmlUrl);
+        loader.setController(controller);
+
+        try {
+            return new LoadedView(loader.load(), controller);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to load ServersView.fxml", e);
+        }
     }
 
     private LoadedView loadDashboardView(Principal principal) {

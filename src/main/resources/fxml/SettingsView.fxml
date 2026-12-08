@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1">
+
+    <padding>
+        <Insets top="20" right="22" bottom="18" left="22"/>
+    </padding>
+
+    <top>
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <Label fx:id="titleLabel" styleClass="title-2"/>
+        </HBox>
+    </top>
+
+    <center>
+        <TabPane fx:id="tabPane" tabClosingPolicy="UNAVAILABLE">
+            <BorderPane.margin>
+                <Insets top="14"/>
+            </BorderPane.margin>
+
+            <Tab fx:id="generalTab">
+                <ScrollPane fitToWidth="true" style="-fx-background-color: transparent;">
+                    <VBox spacing="18" maxWidth="720">
+                        <padding>
+                            <Insets top="16" right="12" bottom="16" left="4"/>
+                        </padding>
+
+                        <VBox spacing="14" styleClass="settings-card">
+                            <Label fx:id="appearanceHeadingLabel" styleClass="title-4"/>
+
+                            <GridPane hgap="16" vgap="12">
+                                <columnConstraints>
+                                    <ColumnConstraints minWidth="180" prefWidth="200"/>
+                                    <ColumnConstraints hgrow="ALWAYS"/>
+                                </columnConstraints>
+
+                                <Label fx:id="themeLabel" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                <ComboBox fx:id="themeComboBox" prefWidth="240" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                                <Label fx:id="languageLabel" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                <ComboBox fx:id="languageComboBox" prefWidth="240" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                            </GridPane>
+
+                            <Separator/>
+
+                            <Label fx:id="monitoringHeadingLabel" styleClass="title-4"/>
+
+                            <GridPane hgap="16" vgap="12">
+                                <columnConstraints>
+                                    <ColumnConstraints minWidth="180" prefWidth="200"/>
+                                    <ColumnConstraints hgrow="ALWAYS"/>
+                                </columnConstraints>
+
+                                <Label fx:id="pollIntervalLabel" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                <ComboBox fx:id="pollIntervalComboBox" prefWidth="240" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                            </GridPane>
+
+                            <Label fx:id="prefsFeedbackLabel"
+                                   wrapText="true"
+                                   visible="false"
+                                   managed="false"/>
+
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <Button fx:id="savePreferencesButton"
+                                        mnemonicParsing="false"
+                                        styleClass="accent"
+                                        onAction="#handleSavePreferences"/>
+                            </HBox>
+                        </VBox>
+
+                        <VBox spacing="14" styleClass="settings-card">
+                            <Label fx:id="securityHeadingLabel" styleClass="title-4"/>
+                            <Label fx:id="profileSummaryLabel" styleClass="text-muted"/>
+
+                            <GridPane hgap="16" vgap="12">
+                                <columnConstraints>
+                                    <ColumnConstraints minWidth="180" prefWidth="200"/>
+                                    <ColumnConstraints hgrow="ALWAYS"/>
+                                </columnConstraints>
+
+                                <Label fx:id="currentPasswordLabel" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                <PasswordField fx:id="currentPasswordField" maxWidth="300" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                                <Label fx:id="newPasswordLabel" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                <PasswordField fx:id="newPasswordField" maxWidth="300" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                                <Label fx:id="confirmPasswordLabel" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                                <PasswordField fx:id="confirmPasswordField" maxWidth="300" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                            </GridPane>
+
+                            <Label fx:id="passwordFeedbackLabel"
+                                   wrapText="true"
+                                   visible="false"
+                                   managed="false"/>
+
+                            <HBox alignment="CENTER_LEFT" spacing="10">
+                                <Button fx:id="changePasswordButton"
+                                        mnemonicParsing="false"
+                                        styleClass="accent"
+                                        onAction="#handleChangePassword"/>
+                            </HBox>
+                        </VBox>
+                    </VBox>
+                </ScrollPane>
+            </Tab>
+
+            <Tab fx:id="usersTab">
+                <VBox spacing="12">
+                    <padding>
+                        <Insets top="14" right="2" bottom="2" left="2"/>
+                    </padding>
+
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Button fx:id="addUserButton" mnemonicParsing="false" styleClass="accent" onAction="#handleAddUser"/>
+                        <Button fx:id="editUserButton" mnemonicParsing="false" onAction="#handleEditUser"/>
+                        <Button fx:id="resetPasswordButton" mnemonicParsing="false" onAction="#handleResetPassword"/>
+                        <Button fx:id="serverAccessButton" mnemonicParsing="false" onAction="#handleManageServerAccess"/>
+                        <Button fx:id="deleteUserButton" mnemonicParsing="false" styleClass="danger" onAction="#handleDeleteUser"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="refreshUsersButton" mnemonicParsing="false" onAction="#handleRefreshUsers"/>
+                    </HBox>
+
+                    <TableView fx:id="usersTable" VBox.vgrow="ALWAYS">
+                        <columns>
+                            <TableColumn fx:id="userUsernameCol" prefWidth="170"/>
+                            <TableColumn fx:id="userEmailCol" prefWidth="240"/>
+                            <TableColumn fx:id="userRoleCol" prefWidth="120"/>
+                            <TableColumn fx:id="userActiveCol" prefWidth="105"/>
+                            <TableColumn fx:id="userCreatedCol" prefWidth="185"/>
+                        </columns>
+                    </TableView>
+                </VBox>
+            </Tab>
+        </TabPane>
+    </center>
+
+</BorderPane>

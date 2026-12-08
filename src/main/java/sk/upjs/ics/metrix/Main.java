@@ -26,6 +26,8 @@ import sk.upjs.ics.metrix.ui.servers.ServersController;
 import sk.upjs.ics.metrix.ui.servers.ServersService;
 import sk.upjs.ics.metrix.ui.alerts.AlertsController;
 import sk.upjs.ics.metrix.ui.alerts.AlertsService;
+import sk.upjs.ics.metrix.ui.settings.SettingsController;
+import sk.upjs.ics.metrix.ui.settings.SettingsService;
 
 import java.io.IOException;
 import java.net.URL;
@@ -113,8 +115,7 @@ public class Main extends Application {
             case ANALYTICS -> loadAnalyticsView(principal);
             case SERVERS -> loadServersView(principal);
             case ALERTS -> loadAlertsView(principal);
-            //TODO: Settings
-            default -> null;
+            case SETTINGS -> loadSettingsView(principal);
         };
     }
 
@@ -163,6 +164,27 @@ public class Main extends Application {
             return new LoadedView(loader.load(), controller);
         } catch (IOException e) {
             throw new IllegalStateException("Failed to load AlertsView.fxml", e);
+        }
+    }
+
+    private LoadedView loadSettingsView(Principal principal) {
+        URL fxmlUrl = requireResource("/fxml/SettingsView.fxml");
+        var service = new SettingsService(
+                Factory.INSTANCE.getUserPreferencesDao(),
+                Factory.INSTANCE.getAuthDao(),
+                Factory.INSTANCE.getAppUserDao(),
+                Factory.INSTANCE.getServerDao(),
+                Factory.INSTANCE.getEventBus()
+        );
+        var controller = new SettingsController(principal, service);
+
+        var loader = new FXMLLoader(fxmlUrl);
+        loader.setController(controller);
+
+        try {
+            return new LoadedView(loader.load(), controller);
+        } catch (IOException e) {
+            throw new IllegalStateException("Failed to load SettingsView.fxml", e);
         }
     }
 

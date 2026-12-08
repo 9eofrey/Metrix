@@ -211,3 +211,20 @@
     -fx-background-radius: 8;
     -fx-padding: 12 14 12 14;
 }
+
+.settings-card {
+    -fx-background-color: -color-bg-overlay;
+    -fx-border-color: -color-border-default;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 18 20 18 20;
+}
+
+.banner-success {
+    -fx-background-color: rgba(34, 197, 94, 0.15);
+    -fx-border-color: rgba(34, 197, 94, 0.45);
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-text-fill: #22c55e;
+    -fx-padding: 8 12 8 12;
+}

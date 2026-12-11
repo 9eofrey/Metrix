@@ -30,7 +30,7 @@ public class MetricScheduler {
     private final ServerDao serverDao;
     private final MetricLogDao metricLogDao;
     private final AlertEngine alertEngine;
-    private final MetricSimulator simulator;
+    private final MetricCollector collector;
     private final EventBus eventBus;
 
     private final Object lifecycleLock = new Object();
@@ -45,13 +45,13 @@ public class MetricScheduler {
             ServerDao serverDao,
             MetricLogDao metricLogDao,
             AlertEngine alertEngine,
-            MetricSimulator simulator,
+            MetricCollector collector,
             EventBus eventBus
     ) {
         this.serverDao = Objects.requireNonNull(serverDao, "serverDao cannot be null");
         this.metricLogDao = Objects.requireNonNull(metricLogDao, "metricLogDao cannot be null");
         this.alertEngine = Objects.requireNonNull(alertEngine, "alertEngine cannot be null");
-        this.simulator = Objects.requireNonNull(simulator, "simulator cannot be null");
+        this.collector = Objects.requireNonNull(collector, "collector cannot be null");
         this.eventBus = Objects.requireNonNull(eventBus, "eventBus cannot be null");
     }
 
@@ -76,7 +76,7 @@ public class MetricScheduler {
                         event -> setIntervalSeconds(event.intervalSeconds())
                 );
             }
-            seedSimulatorFromDatabase();
+            seedCollectorFromDatabase();
             scheduleTaskLocked(0L);
             log.atInfo().addKeyValue("intervalSec", this.intervalSeconds)
                     .log("MetricScheduler started");
@@ -135,7 +135,7 @@ public class MetricScheduler {
     }
 
     public void triggerSpike(Long serverId, int durationTicks) {
-        simulator.triggerSpike(serverId, durationTicks);
+        collector.triggerSpike(serverId, durationTicks);
     }
 
     public List<MetricLog> collectOnce() {
@@ -147,16 +147,32 @@ public class MetricScheduler {
             }
 
             Instant now = Instant.now();
+            var successfulServers = new ArrayList<Server>(activeServers.size());
             var collected = new ArrayList<MetricLog>(activeServers.size());
+
             for (Server server : activeServers) {
-                collected.add(simulator.nextSample(server, now));
+                try {
+                    MetricLog sample = collector.collect(server, now);
+                    if (sample != null) {
+                        successfulServers.add(server);
+                        collected.add(sample);
+                    }
+                } catch (Exception serverEx) {
+                    log.atWarn()
+                            .addKeyValue("serverId", server.getId())
+                            .addKeyValue("serverName", server.getName())
+                            .setCause(serverEx)
+                            .log("Failed to collect telemetry from server");
+                }
             }
 
-            metricLogDao.insertBatch(collected);
+            if (!collected.isEmpty()) {
+                metricLogDao.insertBatch(collected);
+            }
             markDatabaseConnected();
 
-            for (int i = 0; i < activeServers.size(); i++) {
-                Server server = activeServers.get(i);
+            for (int i = 0; i < successfulServers.size(); i++) {
+                Server server = successfulServers.get(i);
                 MetricLog sample = collected.get(i);
                 eventBus.publish(new MetrixEvent.MetricCollected(sample));
                 alertEngine.evaluate(server, sample);
@@ -175,11 +191,11 @@ public class MetricScheduler {
         }
     }
 
-    private void seedSimulatorFromDatabase() {
+    private void seedCollectorFromDatabase() {
         try {
-            metricLogDao.findLatestForAllServers().forEach(simulator::seedFromLatest);
+            metricLogDao.findLatestForAllServers().forEach(collector::seedFromLatest);
         } catch (Exception e) {
-            log.atWarn().setCause(e).log("Could not pre-seed MetricSimulator from database; using defaults");
+            log.atWarn().setCause(e).log("Could not pre-seed MetricCollector from database; using defaults");
         }
     }
 

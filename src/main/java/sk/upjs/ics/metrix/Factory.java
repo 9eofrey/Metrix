@@ -6,6 +6,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.jdbc.core.JdbcTemplate;
+import sk.upjs.ics.metrix.docker.DefaultDockerTransport;
+import sk.upjs.ics.metrix.docker.DockerEngineClient;
+import sk.upjs.ics.metrix.docker.DockerMetricCollector;
+import sk.upjs.ics.metrix.engine.MetricCollector;
 import sk.upjs.ics.metrix.locations.LocationDao;
 import sk.upjs.ics.metrix.locations.PostgresLocationDao;
 import sk.upjs.ics.metrix.tags.PostgresTagDao;
@@ -31,8 +35,11 @@ import sk.upjs.ics.metrix.alerts.AlertEngine;
 import sk.upjs.ics.metrix.engine.MetricScheduler;
 import sk.upjs.ics.metrix.engine.MetricSimulator;
 import sk.upjs.ics.metrix.security.LoginService;
+import sk.upjs.ics.metrix.docker.OperatingSystem;
 
 import javax.sql.DataSource;
+import java.time.Duration;
+import java.util.Set;
 
 public enum Factory {
     INSTANCE;
@@ -58,6 +65,8 @@ public enum Factory {
     private volatile MetricSimulator metricSimulator;
     private volatile MetricScheduler metricScheduler;
     private volatile LoginService loginService;
+    private volatile DockerEngineClient dockerEngineClient;
+    private volatile MetricCollector metricCollector;
 
 
     public DataSource getDataSource() {
@@ -236,7 +245,7 @@ public enum Factory {
                             getServerDao(),
                             getMetricLogDao(),
                             getAlertEngine(),
-                            getMetricSimulator(),
+                            getMetricCollector(),
                             getEventBus()
                     );
                 }
@@ -254,9 +263,66 @@ public enum Factory {
         }
         return loginService;
     }
+    public DockerEngineClient getDockerEngineClient() {
+        if (dockerEngineClient == null) {
+            synchronized (lock) {
+                if (dockerEngineClient == null) {
+                    int timeoutMs = AppConfig.getInt("DOCKER_TIMEOUT_MS", "docker.timeoutMs", 3000);
+                    dockerEngineClient = new DockerEngineClient(
+                            new DefaultDockerTransport(),
+                            Duration.ofMillis(timeoutMs)
+                    );
+                }
+            }
+        }
+        return dockerEngineClient;
+    }
+
+    public MetricCollector getMetricCollector() {
+        if (metricCollector == null) {
+            synchronized (lock) {
+                if (metricCollector == null) {
+                    String mode = AppConfig.get("METRICS_MODE", "metrics.mode", "DOCKER").trim();
+                    if ("SIMULATOR".equalsIgnoreCase(mode)) {
+                        log.info("Initializing MetricCollector in SIMULATOR mode");
+                        metricCollector = getMetricSimulator();
+                    } else {
+                        String configuredHost = AppConfig.get("DOCKER_HOST", "docker.host", "");
+                        int tcpPort = AppConfig.getInt("DOCKER_TCP_PORT", "docker.tcp.port", 2375);
+                        boolean syncContainers = AppConfig.getBoolean("DOCKER_SYNC_CONTAINERS", "docker.syncContainers", true);
+                        String rawLocalIps = AppConfig.get("DOCKER_LOCAL_SERVER_IPS", "docker.localServerIps", "127.0.0.1,::1,localhost");
+                        Set<String> localIps = DockerMetricCollector.parseLocalIpSet(rawLocalIps);
+
+                        log.info("Initializing MetricCollector in DOCKER mode (os={}, tcpPort={}, syncContainers={})",
+                                OperatingSystem.detect(), tcpPort, syncContainers);
+
+                        metricCollector = new DockerMetricCollector(
+                                getDockerEngineClient(),
+                                getServerDao(),
+                                getServiceContainerDao(),
+                                getEventBus(),
+                                OperatingSystem.detect(),
+                                configuredHost,
+                                localIps,
+                                tcpPort,
+                                syncContainers
+                        );
+                    }
+                }
+            }
+        }
+        return metricCollector;
+    }
+
+
 
     public void shutdown() {
         synchronized (lock) {
+            if (metricCollector != null) {
+                metricCollector.reset();
+                metricCollector = null;
+            }
+            dockerEngineClient = null;
             if (metricScheduler != null) {
                 metricScheduler.stop();
                 metricScheduler = null;

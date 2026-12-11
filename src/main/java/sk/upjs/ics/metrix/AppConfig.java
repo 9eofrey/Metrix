@@ -40,4 +40,15 @@ public final class AppConfig {
             return defaultValue;
         }
     }
+    public static boolean getBoolean(String systemKey, String propKey, boolean defaultValue) {
+        var raw = get(systemKey, propKey, String.valueOf(defaultValue));
+        String normalized = raw.trim().toLowerCase();
+        if ("true".equals(normalized) || "1".equals(normalized) || "yes".equals(normalized)) {
+            return true;
+        }
+        if ("false".equals(normalized) || "0".equals(normalized) || "no".equals(normalized)) {
+            return false;
+        }
+        return defaultValue;
+    }
 }

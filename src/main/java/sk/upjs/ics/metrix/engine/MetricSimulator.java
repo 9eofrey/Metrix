@@ -15,7 +15,7 @@ import java.util.concurrent.ThreadLocalRandom;
  * Generates realistic and flawless metrics for servers (mean-reverting random walk)
  * supports manual start of peak usage (Load Spike) for alersts demonstration.
  */
-public class MetricSimulator {
+public class MetricSimulator implements MetricCollector{
 
     private static final class ServerState {
         double baseCpu;
@@ -47,6 +47,11 @@ public class MetricSimulator {
     /** Constructor with fixed Random for unit tests */
     public MetricSimulator(Random random) {
         this.random = random;
+    }
+
+    @Override
+    public MetricLog collect(Server server, Instant timestamp) {
+        return nextSample(server,timestamp);
     }
 
     /**

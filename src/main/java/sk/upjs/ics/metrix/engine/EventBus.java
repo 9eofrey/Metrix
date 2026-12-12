@@ -62,7 +62,4 @@ public class EventBus {
     public void clear() {
         subscribers.clear();
     }
-
-    record DatabaseStatusChanged(boolean connected, String message) implements MetrixEvent {
-    }
 }

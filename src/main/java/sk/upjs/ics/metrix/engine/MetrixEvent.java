@@ -4,7 +4,13 @@ import sk.upjs.ics.metrix.incidents.Incident;
 import sk.upjs.ics.metrix.metrics.MetricLog;
 import sk.upjs.ics.metrix.servers.ServerStatus;
 
-public sealed interface MetrixEvent permits EventBus.DatabaseStatusChanged, MetrixEvent.DatabaseStatusChanged, MetrixEvent.IncidentChanged, MetrixEvent.MetricCollected, MetrixEvent.PollingIntervalChanged, MetrixEvent.ServerUpdated {
+public sealed interface MetrixEvent permits
+        MetrixEvent.DatabaseStatusChanged,
+        MetrixEvent.IncidentChanged,
+        MetrixEvent.MetricCollected,
+        MetrixEvent.PollingIntervalChanged,
+        MetrixEvent.ServerUpdated {
+
 
     enum ChangeType {
         CREATED,

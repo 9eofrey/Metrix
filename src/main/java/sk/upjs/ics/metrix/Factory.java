@@ -9,6 +9,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import sk.upjs.ics.metrix.docker.DefaultDockerTransport;
 import sk.upjs.ics.metrix.docker.DockerEngineClient;
 import sk.upjs.ics.metrix.docker.DockerMetricCollector;
+import sk.upjs.ics.metrix.engine.HybridMetricCollector;
 import sk.upjs.ics.metrix.engine.MetricCollector;
 import sk.upjs.ics.metrix.locations.LocationDao;
 import sk.upjs.ics.metrix.locations.PostgresLocationDao;
@@ -282,7 +283,7 @@ public enum Factory {
         if (metricCollector == null) {
             synchronized (lock) {
                 if (metricCollector == null) {
-                    String mode = AppConfig.get("METRICS_MODE", "metrics.mode", "DOCKER").trim();
+                    String mode = AppConfig.get("METRICS_MODE", "metrics.mode", "HYBRID").trim();
                     if ("SIMULATOR".equalsIgnoreCase(mode)) {
                         log.info("Initializing MetricCollector in SIMULATOR mode");
                         metricCollector = getMetricSimulator();
@@ -293,10 +294,7 @@ public enum Factory {
                         String rawLocalIps = AppConfig.get("DOCKER_LOCAL_SERVER_IPS", "docker.localServerIps", "127.0.0.1,::1,localhost");
                         Set<String> localIps = DockerMetricCollector.parseLocalIpSet(rawLocalIps);
 
-                        log.info("Initializing MetricCollector in DOCKER mode (os={}, tcpPort={}, syncContainers={})",
-                                OperatingSystem.detect(), tcpPort, syncContainers);
-
-                        metricCollector = new DockerMetricCollector(
+                        var dockerCollector = new DockerMetricCollector(
                                 getDockerEngineClient(),
                                 getServerDao(),
                                 getServiceContainerDao(),
@@ -307,6 +305,16 @@ public enum Factory {
                                 tcpPort,
                                 syncContainers
                         );
+
+                        if ("DOCKER".equalsIgnoreCase(mode)) {
+                            log.info("Initializing MetricCollector in DOCKER mode (os={}, tcpPort={}, syncContainers={})",
+                                    OperatingSystem.detect(), tcpPort, syncContainers);
+                            metricCollector = dockerCollector;
+                        } else {
+                            log.info("Initializing MetricCollector in HYBRID mode (os={}, localIps={}, syncContainers={})",
+                                    OperatingSystem.detect(), localIps, syncContainers);
+                            metricCollector = new HybridMetricCollector(dockerCollector, getMetricSimulator(), localIps);
+                        }
                     }
                 }
             }
@@ -318,15 +326,15 @@ public enum Factory {
 
     public void shutdown() {
         synchronized (lock) {
+            if (metricScheduler != null) {
+                metricScheduler.stop();
+                metricScheduler = null;
+            }
             if (metricCollector != null) {
                 metricCollector.reset();
                 metricCollector = null;
             }
             dockerEngineClient = null;
-            if (metricScheduler != null) {
-                metricScheduler.stop();
-                metricScheduler = null;
-            }
             if (metricSimulator != null) {
                 metricSimulator.reset();
                 metricSimulator = null;

@@ -20,13 +20,6 @@ public final class AppConfig {
     private AppConfig() {
     }
 
-    /**
-     * Пріоритет читання налаштувань:
-     * 1. JVM System Property (-DDB_JDBC=... або System.setProperty у тестах)
-     * 2. Змінна середовища ОС (Environment Variable)
-     * 3. Файл application.properties
-     * 4. Значення за замовчуванням (defaultValue)
-     */
     public static String get(String systemKey, String propKey, String defaultValue) {
         var sysVal = System.getProperty(systemKey);
         if (sysVal != null && !sysVal.isBlank()) {
@@ -46,5 +39,16 @@ public final class AppConfig {
         } catch (NumberFormatException e) {
             return defaultValue;
         }
+    }
+    public static boolean getBoolean(String systemKey, String propKey, boolean defaultValue) {
+        var raw = get(systemKey, propKey, String.valueOf(defaultValue));
+        String normalized = raw.trim().toLowerCase();
+        if ("true".equals(normalized) || "1".equals(normalized) || "yes".equals(normalized)) {
+            return true;
+        }
+        if ("false".equals(normalized) || "0".equals(normalized) || "no".equals(normalized)) {
+            return false;
+        }
+        return defaultValue;
     }
 }

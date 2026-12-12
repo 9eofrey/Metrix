@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1">
+
+    <padding>
+        <Insets top="20" right="22" bottom="18" left="22"/>
+    </padding>
+
+    <top>
+        <VBox spacing="16">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Label fx:id="titleLabel" styleClass="title-2"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="filterTagLabel" styleClass="text-muted"/>
+                <ComboBox fx:id="tagFilterComboBox" prefWidth="170"/>
+                <Button fx:id="refreshButton" mnemonicParsing="false" onAction="#handleRefresh"/>
+            </HBox>
+
+            <HBox spacing="14">
+                <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="kpi-card">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <StackPane fx:id="kpiServersIcon"/>
+                        <Label fx:id="kpiTotalServersTitle" styleClass="text-muted"/>
+                    </HBox>
+                    <Label fx:id="kpiTotalServersValue" text="0" styleClass="kpi-value"/>
+                </VBox>
+
+                <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="kpi-card">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <StackPane fx:id="kpiOnlineIcon"/>
+                        <Label fx:id="kpiOnlineServersTitle" styleClass="text-muted"/>
+                    </HBox>
+                    <HBox alignment="BASELINE_LEFT" spacing="10">
+                        <Label fx:id="kpiOnlineServersValue" text="0" styleClass="kpi-value, kpi-value-ok"/>
+                        <Label fx:id="kpiWarningServersSubtitle" styleClass="status-warning" visible="false" managed="false"/>
+                    </HBox>
+                </VBox>
+
+                <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="kpi-card">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <StackPane fx:id="kpiContainersIcon"/>
+                        <Label fx:id="kpiContainersTitle" styleClass="text-muted"/>
+                    </HBox>
+                    <Label fx:id="kpiContainersValue" text="0" styleClass="kpi-value"/>
+                </VBox>
+
+                <VBox spacing="6" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="kpi-card">
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <StackPane fx:id="kpiIncidentsIcon"/>
+                        <Label fx:id="kpiIncidentsTitle" styleClass="text-muted"/>
+                    </HBox>
+                    <Label fx:id="kpiIncidentsValue" text="0" styleClass="kpi-value"/>
+                </VBox>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <HBox spacing="18">
+            <BorderPane.margin>
+                <Insets top="18"/>
+            </BorderPane.margin>
+
+            <VBox spacing="10" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label fx:id="serversHeadingLabel" styleClass="title-4"/>
+                    <Label fx:id="serverCountLabel" styleClass="text-muted"/>
+                </HBox>
+
+                <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;">
+                    <VBox spacing="12">
+                        <padding>
+                            <Insets top="4" right="6" bottom="8" left="2"/>
+                        </padding>
+                        <FlowPane fx:id="serversFlowPane" hgap="14" vgap="14"/>
+                        <Label fx:id="emptyServersLabel"
+                               styleClass="text-muted"
+                               visible="false"
+                               managed="false"/>
+                    </VBox>
+                </ScrollPane>
+            </VBox>
+
+            <VBox prefWidth="320" minWidth="280" spacing="10" styleClass="alert-feed-panel">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <StackPane fx:id="recentAlertsIcon"/>
+                    <Label fx:id="recentAlertsTitleLabel" styleClass="title-4"/>
+                </HBox>
+
+                <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS" style="-fx-background-color: transparent;">
+                    <VBox fx:id="recentAlertsContainer" spacing="10">
+                        <padding>
+                            <Insets top="2" right="4" bottom="4" left="2"/>
+                        </padding>
+                    </VBox>
+                </ScrollPane>
+
+                <Label fx:id="emptyAlertsLabel"
+                       styleClass="text-muted"
+                       visible="false"
+                       managed="false"/>
+            </VBox>
+        </HBox>
+    </center>
+
+</BorderPane>

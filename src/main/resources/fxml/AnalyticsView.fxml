@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.LineChart?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1">
+
+    <padding>
+        <Insets top="20" right="22" bottom="18" left="22"/>
+    </padding>
+
+    <top>
+        <VBox spacing="14">
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label fx:id="titleLabel" styleClass="title-2"/>
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Label fx:id="serverLabel" styleClass="text-muted"/>
+                <ComboBox fx:id="serverComboBox" prefWidth="230"/>
+
+                <HBox spacing="4" alignment="CENTER_LEFT">
+                    <ToggleButton fx:id="range15mButton" mnemonicParsing="false"/>
+                    <ToggleButton fx:id="range1hButton" mnemonicParsing="false"/>
+                    <ToggleButton fx:id="range6hButton" mnemonicParsing="false"/>
+                    <ToggleButton fx:id="range24hButton" mnemonicParsing="false"/>
+                </HBox>
+
+                <Button fx:id="refreshButton" mnemonicParsing="false" onAction="#handleRefresh"/>
+                <Button fx:id="simulateSpikeButton" mnemonicParsing="false" styleClass="danger" onAction="#handleSimulateSpike"/>
+            </HBox>
+
+            <Label fx:id="spikeNotificationLabel"
+                   styleClass="spike-banner"
+                   visible="false"
+                   managed="false"/>
+
+            <HBox spacing="12">
+                <VBox spacing="4" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="kpi-card">
+                    <Label fx:id="avgCpuTitleLabel" styleClass="text-small, text-muted"/>
+                    <Label fx:id="avgCpuValueLabel" text="—" styleClass="title-3"/>
+                </VBox>
+
+                <VBox spacing="4" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="kpi-card">
+                    <Label fx:id="maxCpuTitleLabel" styleClass="text-small, text-muted"/>
+                    <Label fx:id="maxCpuValueLabel" text="—" styleClass="title-3"/>
+                </VBox>
+
+                <VBox spacing="4" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="kpi-card">
+                    <Label fx:id="avgRamTitleLabel" styleClass="text-small, text-muted"/>
+                    <Label fx:id="avgRamValueLabel" text="—" styleClass="title-3"/>
+                </VBox>
+
+                <VBox spacing="4" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="kpi-card">
+                    <Label fx:id="avgDiskTitleLabel" styleClass="text-small, text-muted"/>
+                    <Label fx:id="avgDiskValueLabel" text="—" styleClass="title-3"/>
+                </VBox>
+
+                <VBox spacing="4" HBox.hgrow="ALWAYS" maxWidth="Infinity" styleClass="kpi-card">
+                    <Label fx:id="maxTempTitleLabel" styleClass="text-small, text-muted"/>
+                    <Label fx:id="maxTempValueLabel" text="—" styleClass="title-3"/>
+                </VBox>
+            </HBox>
+        </VBox>
+    </top>
+
+    <center>
+        <VBox spacing="14">
+            <BorderPane.margin>
+                <Insets top="16"/>
+            </BorderPane.margin>
+
+            <Label fx:id="noDataLabel"
+                   styleClass="text-muted"
+                   visible="false"
+                   managed="false"/>
+
+            <VBox spacing="6" VBox.vgrow="ALWAYS" styleClass="chart-card">
+                <Label fx:id="usageChartTitleLabel" styleClass="title-4"/>
+                <StackPane VBox.vgrow="ALWAYS">
+                    <LineChart fx:id="usageChart" animated="false" createSymbols="false" styleClass="usage-chart">
+                        <xAxis>
+                            <CategoryAxis fx:id="usageXAxis" animated="false"/>
+                        </xAxis>
+                        <yAxis>
+                            <NumberAxis fx:id="usageYAxis" animated="false" autoRanging="false" lowerBound="0" upperBound="100" tickUnit="20"/>
+                        </yAxis>
+                    </LineChart>
+                </StackPane>
+            </VBox>
+
+            <VBox spacing="6" VBox.vgrow="ALWAYS" styleClass="chart-card">
+                <Label fx:id="tempChartTitleLabel" styleClass="title-4"/>
+                <StackPane VBox.vgrow="ALWAYS">
+                    <LineChart fx:id="tempChart" animated="false" createSymbols="false" styleClass="temp-chart">
+                        <xAxis>
+                            <CategoryAxis fx:id="tempXAxis" animated="false"/>
+                        </xAxis>
+                        <yAxis>
+                            <NumberAxis fx:id="tempYAxis" animated="false" forceZeroInRange="false"/>
+                        </yAxis>
+                    </LineChart>
+                </StackPane>
+            </VBox>
+        </VBox>
+    </center>
+
+</BorderPane>

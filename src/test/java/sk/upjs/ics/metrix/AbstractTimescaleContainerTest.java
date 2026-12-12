@@ -25,6 +25,7 @@ public abstract class AbstractTimescaleContainerTest {
                 );
         TIMESCALE.start();
 
+        System.setProperty("DAO_MODE", "JDBC");
         System.setProperty("DB_JDBC", TIMESCALE.getJdbcUrl());
         System.setProperty("DB_USER", TIMESCALE.getUsername());
         System.setProperty("DB_PASSWORD", TIMESCALE.getPassword());

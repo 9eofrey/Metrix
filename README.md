@@ -1,19 +1,24 @@
 # MetriX — Home Lab & System Monitor
 
-Desktop monitoring application built for **PAZ1c (UPJŠ)** using **Java 21**, **JavaFX 21**, **AtlantaFX**, **PostgreSQL 15 + TimescaleDB**, **Spring JdbcTemplate**, **HikariCP**, **Spring Security BCrypt**, **JUnit 5**, and **TestContainers**.
+Desktop monitoring application built for **PAZ1c (UPJŠ)** using **Java 21**, **JavaFX 21**, **AtlantaFX**, **Javalin 6 REST API**, **PostgreSQL 15 + TimescaleDB**, **Spring JdbcTemplate**, **HikariCP**, **Spring Security BCrypt**, **JUnit 5**, and **TestContainers**.
 
 ## Key Features
 
-- **Real-Time Telemetry & TimescaleDB Hypertables** — Multi-threaded `MetricScheduler` (`ScheduledExecutorService`) collects CPU, RAM, Disk, and Temperature metrics via `MetricSimulator`, stores them in batches into a TimescaleDB hypertable, and aggregates historical intervals (`15m`, `1h`, `6h`, `24h`) using native `time_bucket(...)` queries.
-- **Alert Engine & Incident Lifecycle** — Evaluates metric rules (`GT`, `GTE`, `LT`, `LTE`) with `INACTIVE → PENDING → FIRING` duration tracking and cooldown deduplication. Automatically switches affected servers to `WARNING` and restores them to `ONLINE` once all open incidents are resolved (`OPEN → ACKNOWLEDGED → RESOLVED`).
+- **3-Tier REST DAO Architecture** — The JavaFX desktop client communicates with an external **MetriX REST API** (`Javalin 6` + `Jackson`, running in Docker Compose) via 10 `Rest*Dao` implementations (`dao.mode=REST`). The REST server persists data into PostgreSQL/TimescaleDB via `Postgres*Dao` (`Spring JdbcTemplate` + `HikariCP`). Direct `dao.mode=JDBC` fallback is also supported through `Factory`.
+- **Real Docker Engine & Hybrid Telemetry** — Multi-threaded `MetricScheduler` (`ScheduledExecutorService`) supports `HYBRID` (default), `DOCKER`, and `SIMULATOR` modes:
+    - In **`HYBRID`** mode, `local-docker-host` (`127.0.0.1`) collects real CPU, RAM, disk, container status, and Linux `/sys/class/thermal` temperature directly from the local Docker Engine (Unix domain socket on Linux/macOS, Windows Named Pipe on Windows) and synchronizes containers into the database.
+    - Synthetic demo nodes (`192.168.10.x`) and **Simulate Load Spike** demonstrations are handled by `MetricSimulator`.
+- **TimescaleDB Hypertables** — Telemetry is stored in batches into the `metric_logs` hypertable and aggregated across `15m`, `1h`, `6h`, and `24h` windows using native `time_bucket(...)` queries.
+- **Alert Engine & Incident Lifecycle** — Evaluates metric rules (`GT`, `GTE`, `LT`, `LTE`) with `INACTIVE -> PENDING -> FIRING` duration tracking and cooldown deduplication. Automatically switches affected servers to `WARNING` and restores them to `ONLINE` once all open incidents are resolved (`OPEN -> ACKNOWLEDGED -> RESOLVED`).
 - **Role-Based & Row-Level Access Control** — BCrypt authentication (`ADMIN`, `OPERATOR`, `VIEWER`) combined with per-server access grants (`READ_ONLY`, `MANAGE`).
-- **5-Screen JavaFX Desktop UI**:
-    - **Login** — Async authentication (`javafx.concurrent.Task`), live language/theme switchers, and automatic profile preference restoration.
+- **Internationalization (i18n) & Themes** — Auto-detects system language (`SK` / `UA` / fallback `EN`) and system dark/light theme on startup, with live switching (*Primer Light* / *Primer Dark*, **SK / EN / UA**) without restarting the application.
+- **6-Module JavaFX Desktop UI + Modal Dialogs**:
+    - **Login** — Async authentication (`javafx.concurrent.Task`), live language/theme switchers, and profile preference restoration.
     - **Dashboard** — Live KPI cards, real-time server cards with progress bars and colored tags, tag filter, and recent alerts feed.
-    - **Live Analytics** — Dual real-time line charts (`CPU/RAM/Disk %` & `Temperature °C`), period `AVG`/`MAX` statistics, and a **Simulate Load Spike** action for live alert demonstrations.
-    - **Servers & Services** — Master-Detail management of servers, Docker service containers (`Start`/`Stop`), Maintenance Mode, Locations, and Tags.
+    - **Live Analytics** — Dual real-time line charts (`CPU/RAM/Disk %` & `Temperature °C`), period `AVG`/`MAX` statistics, and **Simulate Load Spike**.
+    - **Servers & Services** — Master-Detail management of servers, Docker containers (`Start`/`Stop`), Maintenance Mode, Locations dialog, and Tags dialog (`ColorPicker`).
     - **Alerts & Incidents** — Paginated incident log with severity highlighting, incident workflow actions, and Alert Rule CRUD.
-    - **Settings & Users** — Persistent theme (*Primer Light* / *Primer Dark*), live language switcher (**EN / SK / UA**), dynamic polling interval (`1s / 2s / 5s`), self-service password change, and Admin user/server-access management.
+    - **Settings & Users** — Persistent theme, live language switcher, dynamic polling interval (`1s / 2s / 5s`), self-service password change, and Admin user/server-access matrix.
 
 ## Tech Stack
 
@@ -21,33 +26,25 @@ Desktop monitoring application built for **PAZ1c (UPJŠ)** using **Java 21**, **
 |---|---|
 | **Language & Build** | Java 21, Maven 3.9+, Lombok |
 | **Desktop UI** | JavaFX 21 (FXML), AtlantaFX (`PrimerLight` / `PrimerDark`), Ikonli (Bootstrap Icons) |
+| **REST API & Client** | Javalin 6, Jackson (`jackson-datatype-jsr310`), Java `HttpClient` |
 | **Database & Persistence** | PostgreSQL 15 + TimescaleDB, Spring `JdbcTemplate`, HikariCP |
-| **Security & Logging** | Spring Security BCrypt (`BCrypt`), SLF4J + Logback (structured key-value logs) |
+| **Security & Logging** | Spring Security BCrypt, SLF4J + Logback (structured key-value logs) |
 | **Testing & CI** | JUnit 5, AssertJ, TestContainers (TimescaleDB), GitHub Actions |
-
-## Architecture Overview
-
-The codebase follows **Vertical Slice Architecture** under `sk.upjs.ics.metrix`:
-
-- **Domain & Persistence Slices:** `alerts`, `containers`, `incidents`, `locations`, `metrics`, `security`, `servers`, `tags`, `users`, plus shared `pagination` and `exceptions`.
-- **Background Engine (`engine`):** Thread-safe `EventBus` (Publish-Subscribe), `Validators`, `MetricSimulator`, and `MetricScheduler`.
-- **Dependency Wiring (`Factory` & `AppConfig`):** Thread-safe `enum` Singleton with lazy initialization, HikariCP pool configuration (`System Property → Env Var → application.properties → default`), and clean shutdown ordering (`MetricScheduler.stop()` before closing `HikariDataSource`).
-- **UI Layer (`ui`):** `ThemeManager`, reactive `I18nManager` (`StringBinding`), `DisposableController` lifecycle for leak-free `EventBus` unsubscription, and dedicated services (`LoginService`, `DashboardService`, `AnalyticsService`, `ServersService`, `AlertsService`, `SettingsService`).
 
 ## Prerequisites
 
 - **JDK 21**
 - **Maven 3.9+**
-- **Docker & Docker Compose** (must be running for both the app database and TestContainers integration tests)
+- **Docker Engine & Docker Compose**
 
 ## Quick Start
 
-1. **Start TimescaleDB** (automatically initializes `docker/init/01_schema.sql` and seeds demo data from `docker/init/02_seed.sql`):
+1. **Start TimescaleDB and the MetriX REST API server** (initializes `01_schema.sql`, seeds demo data from `02_seed.sql`, and starts `metrix-api` on `http://localhost:8080`):
    ```bash
-   docker compose up -d
+   docker compose up -d --build
    ```
 
-2. **Run the application**:
+2. **Run the JavaFX desktop client**:
    ```bash
    mvn clean javafx:run
    ```
@@ -65,7 +62,7 @@ To create an additional administrator via CLI, run `sk.upjs.ics.metrix.security.
 
 ## Running Tests
 
-Make sure Docker is running, then execute the full suite (**118 unit and TestContainers integration tests**):
+Make sure Docker is running, then execute the full unit, TestContainers DAO, Docker telemetry, and REST DAO integration test suite:
 
 ```bash
 mvn clean verify
@@ -77,14 +74,17 @@ To wipe the PostgreSQL volume and re-seed a clean database from scratch:
 
 ```bash
 docker compose down -v
-docker compose up -d
+docker compose up -d --build
 ```
 
 ## Configuration
 
-Database connection parameters can be overridden via JVM properties (`-DDB_JDBC=...`), environment variables (`.env`), or `src/main/resources/application.properties`:
+Parameters can be overridden via JVM properties (`-DKEY=...`), environment variables (`.env`), or `src/main/resources/application.properties`:
 
-- `DB_JDBC` / `db.url` (default: `jdbc:postgresql://localhost:5432/metrix?stringtype=unspecified`)
-- `DB_USER` / `db.user` (default: `metrix`)
-- `DB_PASSWORD` / `db.password` (default: `metrix`)
-- `DB_PORT` (Docker Compose host port, default: `5432`)
+- `DAO_MODE` / `dao.mode` — `REST` (default for GUI) or `JDBC` (direct DB connection)
+- `API_BASE_URL` / `api.baseUrl` — REST API base URL (default: `http://localhost:8080`)
+- `API_PORT` / `api.port` — REST API server/container port (default: `8080`)
+- `METRICS_MODE` / `metrics.mode` — `HYBRID` (default), `DOCKER`, or `SIMULATOR`
+- `DOCKER_HOST` / `docker.host` — optional override (blank = automatic OS socket/pipe detection)
+- `DB_JDBC` / `db.url` — PostgreSQL JDBC URL (default: `jdbc:postgresql://localhost:5432/metrix?stringtype=unspecified`)
+- `DB_USER` / `db.user`, `DB_PASSWORD` / `db.password`, `DB_PORT`

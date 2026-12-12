@@ -18,7 +18,6 @@ public enum I18nManager {
     INSTANCE;
 
     private static final Logger log = LoggerFactory.getLogger(I18nManager.class);
-    private static final String BUNDLE_BASE_NAME = "i18n.messages";
     private static final ResourceBundle.Control NO_FALLBACK_CONTROL =
             ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES);
 
@@ -41,6 +40,15 @@ public enum I18nManager {
         currentBundle = loadBundle(target);
         language.set(target);
         log.atInfo().addKeyValue("language", target.name()).log("Application language changed");
+    }
+
+    public static AppLanguage resolveSystemLanguage() {
+        String lang = Locale.getDefault().getLanguage().toLowerCase(Locale.ROOT);
+        return switch (lang) {
+            case "sk" -> AppLanguage.SK;
+            case "uk", "ua" -> AppLanguage.UA;
+            default -> AppLanguage.EN;
+        };
     }
 
     public String get(String key, Object... args) {

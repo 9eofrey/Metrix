@@ -19,11 +19,13 @@ INSERT INTO locations (name, room_number, description) VALUES
 
 -- 3. Servers
 INSERT INTO servers (name, ip_address, os, cpu_cores, total_ram_gb, total_disk_gb, status, polling_enabled, location_id) VALUES
-    ('proxmox-core-01', '192.168.10.10', 'Proxmox VE 8.2',     16, 64,  4000, 'ONLINE',      TRUE,  (SELECT id FROM locations WHERE name = 'Main Rack')),
-    ('db-timescale-01', '192.168.10.11', 'Ubuntu 24.04 LTS',    8, 32,  2000, 'ONLINE',      TRUE,  (SELECT id FROM locations WHERE name = 'Main Rack')),
-    ('docker-edge-01',  '192.168.10.20', 'Debian 12 Bookworm',  8, 16,  1000, 'WARNING',     TRUE,  (SELECT id FROM locations WHERE name = 'Home Office')),
-    ('nas-truenas-01',  '192.168.10.30', 'TrueNAS SCALE 24',    6, 32, 16000, 'ONLINE',      TRUE,  (SELECT id FROM locations WHERE name = 'Garage Lab')),
-    ('gpu-worker-01',   '192.168.10.40', 'Ubuntu 22.04 LTS',   12, 64,  2000, 'MAINTENANCE', FALSE, (SELECT id FROM locations WHERE name = 'Garage Lab'));
+    ('local-docker-host',  '127.0.0.1',     'Local Docker Engine',  8,  16,   512, 'ONLINE',      TRUE,  (SELECT id FROM locations WHERE name = 'Home Office')),
+    ('proxmox-core-01',    '192.168.10.10', 'Proxmox VE 8.2',       16, 64,  4000, 'ONLINE',      TRUE,  (SELECT id FROM locations WHERE name = 'Main Rack')),
+    ('proxmox-core-01',    '192.168.10.10', 'Proxmox VE 8.2',       16, 64,  4000, 'ONLINE',      TRUE,  (SELECT id FROM locations WHERE name = 'Main Rack')),
+    ('db-timescale-01',    '192.168.10.11', 'Ubuntu 24.04 LTS',     8,  32,  2000, 'ONLINE',      TRUE,  (SELECT id FROM locations WHERE name = 'Main Rack')),
+    ('docker-edge-01',     '192.168.10.20', 'Debian 12 Bookworm',   8,  16,  1000, 'WARNING',     TRUE,  (SELECT id FROM locations WHERE name = 'Home Office')),
+    ('nas-truenas-01',     '192.168.10.30', 'TrueNAS SCALE 24',     6,  32, 16000, 'ONLINE',      TRUE,  (SELECT id FROM locations WHERE name = 'Garage Lab')),
+    ('gpu-worker-01',      '192.168.10.40', 'Ubuntu 22.04 LTS',     12, 64,  2000, 'MAINTENANCE', FALSE, (SELECT id FROM locations WHERE name = 'Garage Lab'));
 
 -- 4. Tags & Server-Tags (M:N)
 INSERT INTO tags (name, color_hex) VALUES
@@ -36,14 +38,15 @@ INSERT INTO tags (name, color_hex) VALUES
 INSERT INTO server_tags (server_id, tag_id)
 SELECT s.id, t.id
 FROM (VALUES
-    ('proxmox-core-01', 'production'),
-    ('proxmox-core-01', 'docker-host'),
-    ('db-timescale-01', 'production'),
-    ('db-timescale-01', 'database'),
-    ('docker-edge-01',  'docker-host'),
-    ('nas-truenas-01',  'storage'),
-    ('nas-truenas-01',  'production'),
-    ('gpu-worker-01',   'gpu-node')
+    ('local-docker-host', 'docker-host'),
+    ('proxmox-core-01',   'production'),
+    ('proxmox-core-01',   'docker-host'),
+    ('db-timescale-01',    'production'),
+    ('db-timescale-01',     'database'),
+    ('docker-edge-01',      'docker-host'),
+    ('nas-truenas-01',      'storage'),
+    ('nas-truenas-01',      'production'),
+    ('gpu-worker-01',      'gpu-node')
 ) AS mapping(server_name, tag_name)
 JOIN servers s ON s.name = mapping.server_name
 JOIN tags    t ON t.name = mapping.tag_name;
@@ -52,6 +55,8 @@ JOIN tags    t ON t.name = mapping.tag_name;
 INSERT INTO user_server_access (user_id, server_id, access_level)
 SELECT u.id, s.id, mapping.lvl::access_level
 FROM (VALUES
+    ('operator', 'local-docker-host', 'MANAGE'),
+    ('viewer',   'local-docker-host', 'READ_ONLY'),
     ('operator', 'proxmox-core-01', 'MANAGE'),
     ('operator', 'db-timescale-01', 'READ_ONLY'),
     ('operator', 'docker-edge-01',  'MANAGE'),
@@ -75,11 +80,12 @@ INSERT INTO service_containers (server_id, name, image, port, status) VALUES
 
 -- 7. Alert Rules
 INSERT INTO alert_rules (name, server_id, created_by, metric, operator, threshold, severity, duration_seconds, cooldown_seconds, is_active) VALUES
-    ('High CPU on Proxmox',   (SELECT id FROM servers WHERE name = 'proxmox-core-01'), (SELECT id FROM app_users WHERE username = 'admin'),    'CPU',  'GT',  85.0, 'HIGH',     10, 120, TRUE),
-    ('DB RAM Critical',       (SELECT id FROM servers WHERE name = 'db-timescale-01'), (SELECT id FROM app_users WHERE username = 'admin'),    'RAM',  'GTE', 90.0, 'CRITICAL', 15, 180, TRUE),
-    ('Edge CPU Overload',     (SELECT id FROM servers WHERE name = 'docker-edge-01'),  (SELECT id FROM app_users WHERE username = 'operator'), 'CPU',  'GT',  80.0, 'CRITICAL',  5,  60, TRUE),
-    ('Edge High Temperature', (SELECT id FROM servers WHERE name = 'docker-edge-01'),  (SELECT id FROM app_users WHERE username = 'operator'), 'TEMP', 'GT',  75.0, 'HIGH',     10, 120, TRUE),
-    ('NAS Disk Nearly Full',  (SELECT id FROM servers WHERE name = 'nas-truenas-01'),  (SELECT id FROM app_users WHERE username = 'admin'),    'DISK', 'GTE', 88.0, 'MEDIUM',   30, 600, TRUE);
+    ('Local Docker High CPU', (SELECT id FROM servers WHERE name = 'local-docker-host'), (SELECT id FROM app_users WHERE username = 'admin'), 'CPU', 'GT', 80.0, 'HIGH', 5, 60, TRUE),
+    ('High CPU on Proxmox',   (SELECT id FROM servers WHERE name = 'proxmox-core-01'),   (SELECT id FROM app_users WHERE username = 'admin'),    'CPU',  'GT',  85.0, 'HIGH',     10, 120, TRUE),
+    ('DB RAM Critical',       (SELECT id FROM servers WHERE name = 'db-timescale-01'),   (SELECT id FROM app_users WHERE username = 'admin'),    'RAM',  'GTE', 90.0, 'CRITICAL', 15, 180, TRUE),
+    ('Edge CPU Overload',     (SELECT id FROM servers WHERE name = 'docker-edge-01'),    (SELECT id FROM app_users WHERE username = 'operator'), 'CPU',  'GT',  80.0, 'CRITICAL',  5,  60, TRUE),
+    ('Edge High Temperature', (SELECT id FROM servers WHERE name = 'docker-edge-01'),    (SELECT id FROM app_users WHERE username = 'operator'), 'TEMP', 'GT',  75.0, 'HIGH',     10, 120, TRUE),
+    ('NAS Disk Nearly Full',  (SELECT id FROM servers WHERE name = 'nas-truenas-01'),    (SELECT id FROM app_users WHERE username = 'admin'),    'DISK', 'GTE', 88.0, 'MEDIUM',   30, 600, TRUE);
 
 -- 8. Sample Incidents (OPEN, ACKNOWLEDGED, RESOLVED)
 INSERT INTO incidents (server_id, rule_id, container_id, acknowledged_by, resolved_by, status, severity, triggered_value, message, resolution_note, created_at, acknowledged_at, resolved_at) VALUES

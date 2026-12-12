@@ -31,6 +31,7 @@ import sk.upjs.ics.metrix.ui.settings.SettingsService;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.Locale;
 
 public class Main extends Application {
 
@@ -46,8 +47,8 @@ public class Main extends Application {
         this.primaryStage = stage;
         log.info("Starting MetriX application");
 
-        ThemeManager.INSTANCE.applyTheme(ThemeMode.DARK);
-        I18nManager.INSTANCE.setLanguage(AppLanguage.EN);
+        ThemeManager.INSTANCE.applyTheme(resolveSystemTheme());
+        I18nManager.INSTANCE.setLanguage(I18nManager.resolveSystemLanguage());
 
         stage.titleProperty().bind(I18nManager.INSTANCE.bind("app.title"));
         stage.setMinWidth(980);
@@ -55,6 +56,20 @@ public class Main extends Application {
 
         showLoginView();
         stage.show();
+    }
+
+    private static ThemeMode resolveSystemTheme() {
+        String gtkTheme = System.getenv("GTK_THEME");
+        if (gtkTheme != null && gtkTheme.toLowerCase(Locale.ROOT).contains("dark")) {
+            return ThemeMode.DARK;
+        }
+
+        String colorFgBg = System.getenv("COLORFGBG");
+        if (colorFgBg != null && colorFgBg.endsWith(";0")) {
+            return ThemeMode.DARK;
+        }
+
+        return ThemeMode.LIGHT;
     }
 
     public void showLoginView() {

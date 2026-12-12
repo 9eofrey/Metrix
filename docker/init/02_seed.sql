@@ -21,7 +21,6 @@ INSERT INTO locations (name, room_number, description) VALUES
 INSERT INTO servers (name, ip_address, os, cpu_cores, total_ram_gb, total_disk_gb, status, polling_enabled, location_id) VALUES
     ('local-docker-host',  '127.0.0.1',     'Local Docker Engine',  8,  16,   512, 'ONLINE',      TRUE,  (SELECT id FROM locations WHERE name = 'Home Office')),
     ('proxmox-core-01',    '192.168.10.10', 'Proxmox VE 8.2',       16, 64,  4000, 'ONLINE',      TRUE,  (SELECT id FROM locations WHERE name = 'Main Rack')),
-    ('proxmox-core-01',    '192.168.10.10', 'Proxmox VE 8.2',       16, 64,  4000, 'ONLINE',      TRUE,  (SELECT id FROM locations WHERE name = 'Main Rack')),
     ('db-timescale-01',    '192.168.10.11', 'Ubuntu 24.04 LTS',     8,  32,  2000, 'ONLINE',      TRUE,  (SELECT id FROM locations WHERE name = 'Main Rack')),
     ('docker-edge-01',     '192.168.10.20', 'Debian 12 Bookworm',   8,  16,  1000, 'WARNING',     TRUE,  (SELECT id FROM locations WHERE name = 'Home Office')),
     ('nas-truenas-01',     '192.168.10.30', 'TrueNAS SCALE 24',     6,  32, 16000, 'ONLINE',      TRUE,  (SELECT id FROM locations WHERE name = 'Garage Lab')),

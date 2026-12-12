@@ -5,6 +5,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import sk.upjs.ics.metrix.users.AppLanguage;
 import sk.upjs.ics.metrix.users.ThemeMode;
+import java.util.Locale;
 
 import java.util.Set;
 
@@ -65,5 +66,14 @@ class I18nManagerTest {
         assertThat(dark).isNotBlank().contains("primer-dark");
         assertThat(light).isNotEqualTo(dark);
         assertThat(ThemeManager.class.getResource("/css/styles.css")).isNotNull();
+    }
+
+    @Test
+    void resolvesSystemLanguageWithEnglishFallback() {
+        assertThat(I18nManager.resolveSystemLanguage(Locale.of("sk", "SK"))).isEqualTo(AppLanguage.SK);
+        assertThat(I18nManager.resolveSystemLanguage(Locale.of("uk", "UA"))).isEqualTo(AppLanguage.UA);
+        assertThat(I18nManager.resolveSystemLanguage(Locale.GERMAN)).isEqualTo(AppLanguage.EN);
+        assertThat(I18nManager.resolveSystemLanguage(Locale.FRENCH)).isEqualTo(AppLanguage.EN);
+        assertThat(I18nManager.resolveSystemLanguage(null)).isEqualTo(AppLanguage.EN);
     }
 }

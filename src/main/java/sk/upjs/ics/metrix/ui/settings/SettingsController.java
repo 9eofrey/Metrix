@@ -1,6 +1,7 @@
 package sk.upjs.ics.metrix.ui.settings;
 
 import javafx.application.Platform;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ChangeListener;
 import javafx.collections.FXCollections;
@@ -106,7 +107,7 @@ public class SettingsController implements DisposableController {
     @FXML private TableColumn<AppUser, String> userUsernameCol;
     @FXML private TableColumn<AppUser, String> userEmailCol;
     @FXML private TableColumn<AppUser, String> userRoleCol;
-    @FXML private TableColumn<AppUser, String> userActiveCol;
+    @FXML private TableColumn<AppUser, Boolean> userActiveCol;
     @FXML private TableColumn<AppUser, String> userCreatedCol;
 
     public SettingsController(Principal principal, SettingsService settingsService) {
@@ -370,9 +371,15 @@ public class SettingsController implements DisposableController {
         pollIntervalComboBox.setButtonCell(createPollIntervalCell());
 
         languageRefreshListener = (obs, oldLang, newLang) -> {
+            themeComboBox.setCellFactory(lv -> createThemeCell());
             themeComboBox.setButtonCell(createThemeCell());
+            pollIntervalComboBox.setCellFactory(lv -> createPollIntervalCell());
             pollIntervalComboBox.setButtonCell(createPollIntervalCell());
+            if (usersTable != null) {
+                usersTable.refresh();
+            }
         };
+
         I18nManager.INSTANCE.languageProperty().addListener(languageRefreshListener);
     }
 
@@ -384,20 +391,22 @@ public class SettingsController implements DisposableController {
         userUsernameCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getUsername()));
         userEmailCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getEmail()));
         userRoleCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getRole().name()));
-        userActiveCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().isActive() ? "ACTIVE" : "DISABLED"));
+        userActiveCol.setCellValueFactory(c -> new SimpleBooleanProperty(c.getValue().isActive()));
         userActiveCol.setCellFactory(col -> new TableCell<>() {
             @Override
-            protected void updateItem(String item, boolean empty) {
-                super.updateItem(item, empty);
+            protected void updateItem(Boolean active, boolean empty) {
+                super.updateItem(active, empty);
                 getStyleClass().removeAll("status-online", "status-offline");
-                if (empty || item == null) {
+                if (empty || active == null) {
                     setText(null);
                     return;
                 }
-                setText(item);
-                getStyleClass().add("ACTIVE".equals(item) ? "status-online" : "status-offline");
+                String key = active ? "settings.users.status.active" : "settings.users.status.disabled";
+                setText(I18nManager.INSTANCE.get(key));
+                getStyleClass().add(active ? "status-online" : "status-offline");
             }
         });
+
         userCreatedCol.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().getCreatedAt() != null ? TS_FORMAT.format(c.getValue().getCreatedAt()) : "—"
         ));

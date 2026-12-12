@@ -402,7 +402,10 @@ public class AlertsController implements DisposableController {
                 c.getValue().getCreatedAt() != null ? TS_FORMAT.format(c.getValue().getCreatedAt()) : "—"
         ));
         incServerCol.setCellValueFactory(c -> new SimpleStringProperty(
-                serverNamesById.getOrDefault(c.getValue().getServerId(), "Server #" + c.getValue().getServerId())
+                serverNamesById.getOrDefault(
+                        c.getValue().getServerId(),
+                        I18nManager.INSTANCE.get("common.serverFallback", c.getValue().getServerId())
+                )
         ));
         incSeverityCol.setCellValueFactory(c -> new SimpleObjectProperty<>(c.getValue().getSeverity()));
         incSeverityCol.setCellFactory(col -> createSeverityCell());
@@ -447,7 +450,10 @@ public class AlertsController implements DisposableController {
 
         ruleNameCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getName()));
         ruleServerCol.setCellValueFactory(c -> new SimpleStringProperty(
-                serverNamesById.getOrDefault(c.getValue().getServerId(), "Server #" + c.getValue().getServerId())
+                serverNamesById.getOrDefault(
+                        c.getValue().getServerId(),
+                        I18nManager.INSTANCE.get("common.serverFallback", c.getValue().getServerId())
+                )
         ));
         ruleConditionCol.setCellValueFactory(c -> {
             AlertRule r = c.getValue();
@@ -461,7 +467,9 @@ public class AlertsController implements DisposableController {
 
         ruleDurationCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getDurationSeconds() + "s"));
         ruleCooldownCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().getCooldownSeconds() + "s"));
-        ruleActiveCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().isActive() ? "ON" : "OFF"));
+        ruleActiveCol.setCellValueFactory(c -> new SimpleStringProperty(
+                I18nManager.INSTANCE.get(c.getValue().isActive() ? "common.on" : "common.off")
+        ));
 
         rulesTable.getSelectionModel().selectedItemProperty().addListener((obs, o, n) -> updateActionButtonsState());
     }
@@ -694,7 +702,7 @@ public class AlertsController implements DisposableController {
                     Platform.runLater(this::loadRulesAsync);
                 });
             } catch (NumberFormatException ex) {
-                showErrorAlert("Threshold must be a valid number.");
+                showErrorAlert(I18nManager.INSTANCE.get("alerts.error.invalidThreshold"));
             }
         });
     }

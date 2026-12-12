@@ -19,5 +19,28 @@ services:
       timeout: 5s
       retries: 10
 
+  metrix-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: metrix-api
+    restart: unless-stopped
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+    environment:
+      DAO_MODE: JDBC
+      API_PORT: 8080
+      DB_JDBC: jdbc:postgresql://timescaledb:5432/${DB_NAME:-metrix}?stringtype=unspecified
+      DB_USER: ${DB_USER:-metrix}
+      DB_PASSWORD: ${DB_PASSWORD:-metrix}
+    ports:
+      - "${API_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/api/health | grep -q UP"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 volumes:
   metrix_pgdata:

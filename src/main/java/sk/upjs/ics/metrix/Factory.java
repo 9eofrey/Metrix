@@ -37,6 +37,17 @@ import sk.upjs.ics.metrix.engine.MetricScheduler;
 import sk.upjs.ics.metrix.engine.MetricSimulator;
 import sk.upjs.ics.metrix.security.LoginService;
 import sk.upjs.ics.metrix.docker.OperatingSystem;
+import sk.upjs.ics.metrix.rest.common.RestClient;
+import sk.upjs.ics.metrix.rest.dao.RestAlertRuleDao;
+import sk.upjs.ics.metrix.rest.dao.RestAppUserDao;
+import sk.upjs.ics.metrix.rest.dao.RestAuthDao;
+import sk.upjs.ics.metrix.rest.dao.RestIncidentDao;
+import sk.upjs.ics.metrix.rest.dao.RestLocationDao;
+import sk.upjs.ics.metrix.rest.dao.RestMetricLogDao;
+import sk.upjs.ics.metrix.rest.dao.RestServerDao;
+import sk.upjs.ics.metrix.rest.dao.RestServiceContainerDao;
+import sk.upjs.ics.metrix.rest.dao.RestTagDao;
+import sk.upjs.ics.metrix.rest.dao.RestUserPreferencesDao;
 
 import javax.sql.DataSource;
 import java.time.Duration;
@@ -68,7 +79,7 @@ public enum Factory {
     private volatile LoginService loginService;
     private volatile DockerEngineClient dockerEngineClient;
     private volatile MetricCollector metricCollector;
-
+    private volatile RestClient restClient;
 
     public DataSource getDataSource() {
         if (dataSource == null) {
@@ -96,7 +107,9 @@ public enum Factory {
         if (locationDao == null) {
             synchronized (lock) {
                 if (locationDao == null) {
-                    locationDao = new PostgresLocationDao(getJdbcOperations());
+                    locationDao = isRestMode()
+                            ? new RestLocationDao(getRestClient())
+                            : new PostgresLocationDao(getJdbcOperations());
                 }
             }
         }
@@ -107,7 +120,9 @@ public enum Factory {
         if (tagDao == null) {
             synchronized (lock) {
                 if (tagDao == null) {
-                    tagDao = new PostgresTagDao(getJdbcOperations());
+                    tagDao = isRestMode()
+                            ? new RestTagDao(getRestClient())
+                            : new PostgresTagDao(getJdbcOperations());
                 }
             }
         }
@@ -118,7 +133,9 @@ public enum Factory {
         if (serverDao == null) {
             synchronized (lock) {
                 if (serverDao == null) {
-                    serverDao = new PostgresServerDao(getJdbcOperations());
+                    serverDao = isRestMode()
+                            ? new RestServerDao(getRestClient())
+                            : new PostgresServerDao(getJdbcOperations());
                 }
             }
         }
@@ -129,7 +146,9 @@ public enum Factory {
         if (serviceContainerDao == null) {
             synchronized (lock) {
                 if (serviceContainerDao == null) {
-                    serviceContainerDao = new PostgresServiceContainerDao(getJdbcOperations());
+                    serviceContainerDao = isRestMode()
+                            ? new RestServiceContainerDao(getRestClient())
+                            : new PostgresServiceContainerDao(getJdbcOperations());
                 }
             }
         }
@@ -140,7 +159,9 @@ public enum Factory {
         if (appUserDao == null) {
             synchronized (lock) {
                 if (appUserDao == null) {
-                    appUserDao = new PostgresAppUserDao(getJdbcOperations());
+                    appUserDao = isRestMode()
+                            ? new RestAppUserDao(getRestClient())
+                            : new PostgresAppUserDao(getJdbcOperations());
                 }
             }
         }
@@ -151,7 +172,9 @@ public enum Factory {
         if (userPreferencesDao == null) {
             synchronized (lock) {
                 if (userPreferencesDao == null) {
-                    userPreferencesDao = new PostgresUserPreferencesDao(getJdbcOperations());
+                    userPreferencesDao = isRestMode()
+                            ? new RestUserPreferencesDao(getRestClient())
+                            : new PostgresUserPreferencesDao(getJdbcOperations());
                 }
             }
         }
@@ -162,17 +185,22 @@ public enum Factory {
         if (authDao == null) {
             synchronized (lock) {
                 if (authDao == null) {
-                    authDao = new PostgresAuthDao(getJdbcOperations());
+                    authDao = isRestMode()
+                            ? new RestAuthDao(getRestClient())
+                            : new PostgresAuthDao(getJdbcOperations());
                 }
             }
         }
         return authDao;
     }
+
     public AlertRuleDao getAlertRuleDao() {
         if (alertRuleDao == null) {
             synchronized (lock) {
                 if (alertRuleDao == null) {
-                    alertRuleDao = new PostgresAlertRuleDao(getJdbcOperations());
+                    alertRuleDao = isRestMode()
+                            ? new RestAlertRuleDao(getRestClient())
+                            : new PostgresAlertRuleDao(getJdbcOperations());
                 }
             }
         }
@@ -183,7 +211,9 @@ public enum Factory {
         if (incidentDao == null) {
             synchronized (lock) {
                 if (incidentDao == null) {
-                    incidentDao = new PostgresIncidentDao(getJdbcOperations());
+                    incidentDao = isRestMode()
+                            ? new RestIncidentDao(getRestClient())
+                            : new PostgresIncidentDao(getJdbcOperations());
                 }
             }
         }
@@ -194,12 +224,15 @@ public enum Factory {
         if (metricLogDao == null) {
             synchronized (lock) {
                 if (metricLogDao == null) {
-                    metricLogDao = new PostgresMetricLogDao(getJdbcOperations());
+                    metricLogDao = isRestMode()
+                            ? new RestMetricLogDao(getRestClient())
+                            : new PostgresMetricLogDao(getJdbcOperations());
                 }
             }
         }
         return metricLogDao;
     }
+
     public EventBus getEventBus() {
         if (eventBus == null) {
             synchronized (lock) {
@@ -364,6 +397,7 @@ public enum Factory {
             incidentDao = null;
             metricLogDao = null;
             loginService = null;
+            restClient = null;
         }
     }
 
@@ -399,5 +433,23 @@ public enum Factory {
         config.setConnectionTimeout(connectionTimeoutMs);
 
         return new HikariDataSource(config);
+    }
+
+    public boolean isRestMode() {
+        return "REST".equalsIgnoreCase(AppConfig.get("DAO_MODE", "dao.mode", "JDBC").trim());
+    }
+
+    public RestClient getRestClient() {
+        if (restClient == null) {
+            synchronized (lock) {
+                if (restClient == null) {
+                    String baseUrl = AppConfig.get("API_BASE_URL", "api.baseUrl", "http://localhost:8080");
+                    int timeoutMs = AppConfig.getInt("API_TIMEOUT_MS", "api.timeoutMs", 10000);
+                    log.info("Initializing RestClient (baseUrl={}, timeoutMs={})", baseUrl, timeoutMs);
+                    restClient = new RestClient(baseUrl, Duration.ofMillis(timeoutMs));
+                }
+            }
+        }
+        return restClient;
     }
 }

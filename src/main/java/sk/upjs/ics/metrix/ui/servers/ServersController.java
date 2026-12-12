@@ -393,7 +393,9 @@ public class ServersController implements DisposableController {
                 setText(null);
             }
         });
-        srvPollingCol.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().isPollingEnabled() ? "ON" : "OFF"));
+        srvPollingCol.setCellValueFactory(c -> new SimpleStringProperty(
+                I18nManager.INSTANCE.get(c.getValue().isPollingEnabled() ? "common.on" : "common.off")
+        ));
         srvStatusCol.setCellValueFactory(c -> new javafx.beans.property.SimpleObjectProperty<>(c.getValue().getStatus()));
         srvStatusCol.setCellFactory(col -> new TableCell<>() {
             @Override
@@ -634,8 +636,6 @@ public class ServersController implements DisposableController {
                 && (principal.isAdmin() || manageableServerIds.contains(server.getId()));
     }
 
-    // --- Діалогові вікна (Server, Container, Locations, Tags) ---
-
     private void showServerFormDialog(Server existing) {
         var i18n = I18nManager.INSTANCE;
         boolean isEdit = (existing != null);
@@ -797,7 +797,7 @@ public class ServersController implements DisposableController {
                     Platform.runLater(() -> loadContainersAsync(server.getId(), saved.getId()));
                 });
             } catch (NumberFormatException ex) {
-                showErrorAlert("Port must be a valid integer between 1 and 65535.");
+                showErrorAlert(I18nManager.INSTANCE.get("servers.error.invalidPort"));
             }
         });
     }

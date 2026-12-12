@@ -495,7 +495,10 @@ public class DashboardController implements DisposableController {
             var severityBadge = new Label(incident.getSeverity().name());
             severityBadge.getStyleClass().addAll("severity-badge", severityCssClass(incident.getSeverity()));
 
-            String serverName = serverNamesById.getOrDefault(incident.getServerId(), "Server #" + incident.getServerId());
+            String serverName = serverNamesById.getOrDefault(
+                    incident.getServerId(),
+                    I18nManager.INSTANCE.get("common.serverFallback", incident.getServerId())
+            );
             var serverLabel = new Label(serverName);
             serverLabel.getStyleClass().addAll("text-small", "text-bold");
 

@@ -18,9 +18,6 @@ public enum I18nManager {
     INSTANCE;
 
     private static final Logger log = LoggerFactory.getLogger(I18nManager.class);
-    private static final ResourceBundle.Control NO_FALLBACK_CONTROL =
-            ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES);
-
     private final ObjectProperty<AppLanguage> language = new SimpleObjectProperty<>(AppLanguage.EN);
     private volatile ResourceBundle currentBundle = loadBundle(AppLanguage.EN);
 
@@ -43,7 +40,14 @@ public enum I18nManager {
     }
 
     public static AppLanguage resolveSystemLanguage() {
-        String lang = Locale.getDefault().getLanguage().toLowerCase(Locale.ROOT);
+        return resolveSystemLanguage(Locale.getDefault());
+    }
+
+    public static AppLanguage resolveSystemLanguage(Locale locale) {
+        if (locale == null || locale.getLanguage() == null) {
+            return AppLanguage.EN;
+        }
+        String lang = locale.getLanguage().toLowerCase(Locale.ROOT);
         return switch (lang) {
             case "sk" -> AppLanguage.SK;
             case "uk", "ua" -> AppLanguage.UA;
@@ -71,16 +75,11 @@ public enum I18nManager {
 
     static ResourceBundle loadBundle(AppLanguage lang) {
         Locale locale = Locale.of(lang.name().toLowerCase(Locale.ROOT));
-
-        ResourceBundle.Control control =
-                ResourceBundle.Control.getNoFallbackControl(
-                        ResourceBundle.Control.FORMAT_PROPERTIES
-                );
-
         return ResourceBundle.getBundle(
                 "i18n.messages",
                 locale,
-                control
+                ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES)
         );
     }
+
 }

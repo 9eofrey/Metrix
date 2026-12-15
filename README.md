@@ -50,6 +50,19 @@ Desktop monitoring application built for **PAZ1c (UPJŠ)** using **Java 21**, **
    ```
    *(When launching directly from IntelliJ IDEA, run `sk.upjs.ics.metrix.IDELauncher`.)*
 
+3. **Run stress test for CPU checking real docker metrics**:
+    ```bash
+    docker run --rm --name metrix-stress-cpu alpine sh -c "yes > /dev/null & yes > /dev/null & sleep 45"
+    ```
+4. **Run stress test for RAM checking real docker metrics**:
+    ```bash
+   docker run --rm --name metrix-stress-ram alpine awk "BEGIN { for(i=0;i<25000000;i++) a[i]=i; system(\"sleep 45\") }"
+    ```
+5. **Run stress test for disk checking real docker metrics**:
+    ```bash
+   docker run --rm --name metrix-stress-disk alpine sh -c "dd if=/dev/zero of=/tmp/test.bin bs=1M count=2048 && sleep 30"
+    ```
+
 ## Demo Accounts (Seeded by `02_seed.sql`)
 
 | Username | Email | Password | Role | Default Theme / Language |
